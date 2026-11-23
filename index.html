@@ -918,7 +918,7 @@ body.tab-present #presentHint{display:block}
 @media (min-width:901px){
   .stage{
     display:grid; grid-template-columns:96px minmax(0,1fr); gap:14px; align-items:start;
-    grid-template-areas:"rail rail" "tools frame" "tools heatp" "tools plotp" "tools plog" "tools hint";
+    grid-template-areas:"rail rail" "tools frame" "tools lesson" "tools heatp" "tools plotp" "tools plog" "tools hint";
   }
   .rail{grid-area:rail}
   .frame{grid-area:frame}
@@ -947,6 +947,122 @@ body.tab-present #presentHint{display:block}
   .tools .switch{padding:2px 3px}
   #undoBtn,#clearBtn{width:100%}
 }
+
+/* ── lessons: button, sheet rows, and the caption bar under the pitch ── */
+.btn.lesson{
+  display:inline-flex; align-items:center; gap:7px;
+  background:linear-gradient(180deg,#ffc24d,#f59a1b 55%,#d97a06);
+  color:#2a1600; border-color:#8a4b00;
+  box-shadow:0 3px 0 #7a4300, 0 8px 14px rgba(0,0,0,.35);
+}
+.btn.lesson:hover{filter:brightness(1.06)}
+.btn.lesson:active{transform:translateY(2px); box-shadow:0 1px 0 #7a4300}
+.lesson-list{grid-template-columns:1fr}
+.lesson-row .num{
+  flex:none; width:26px; height:26px; border-radius:8px; display:grid; place-items:center;
+  background:#f59a1b; color:#2a1600; font:800 12px/1 var(--body);
+}
+.lesson-go{
+  flex:none; padding:9px 14px; font:800 11px/1 var(--body); letter-spacing:.06em; cursor:pointer;
+  border-radius:8px; border:1px solid #8a4b00; background:#f59a1b; color:#2a1600;
+}
+.lesson-go:hover{filter:brightness(1.08)}
+.lesson-go:focus-visible{outline:2px solid #fff; outline-offset:2px}
+.lesson-bar[hidden]{display:none}
+.lesson-bar{
+  margin-top:12px; background:#211d18; border:1px solid #3b342a; border-radius:14px;
+  padding:12px 14px; box-shadow:0 8px 20px rgba(0,0,0,.28);
+}
+.lesson-bar.is-lesson{border-color:#f59a1b}
+.lb-top{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.lb-tag{
+  font:800 10px/1 var(--body); letter-spacing:.14em; padding:5px 7px; border-radius:6px;
+  background:#3b342a; color:#f0ece4;
+}
+.is-lesson .lb-tag{background:#f59a1b; color:#2a1600}
+.lb-title{font:800 14px/1.3 var(--body); color:#f0ece4; flex:1; min-width:140px}
+.lb-step{font:800 11px/1 var(--body); letter-spacing:.08em; color:#ffd21e; white-space:nowrap}
+.lb-nav{display:flex; gap:6px; align-items:center}
+.lb-nav button{
+  font:800 11px/1 var(--body); letter-spacing:.04em; cursor:pointer; white-space:nowrap;
+  padding:8px 11px; border-radius:8px; border:1px solid #5b5344; background:#171411; color:#f0ece4;
+}
+.lb-nav button:hover{background:#2b2620}
+.lb-nav button:disabled{opacity:.35; cursor:default}
+.lb-time{display:inline-flex; align-items:center; gap:4px; font:800 11px/1 var(--body); letter-spacing:.04em; color:#f0ece4; white-space:nowrap}
+.lb-time span:first-child{margin-right:2px; color:#c9c2b4}
+.lb-nav .lb-time button{padding:7px 9px; font-size:13px}
+#lbTime{
+  width:44px; text-align:center; font:800 13px/1 var(--body); color:#ffffff;
+  background:#141210; border:1px solid #5b5344; border-radius:8px; padding:7px 2px; -moz-appearance:textfield;
+}
+#lbTime::-webkit-outer-spin-button, #lbTime::-webkit-inner-spin-button{-webkit-appearance:none; margin:0}
+#lbTime:focus-visible{outline:2px solid #f59a1b; outline-offset:1px}
+.lb-nav #lbNext{background:#f59a1b; border-color:#8a4b00; color:#2a1600}
+.lb-nav #lbNext:disabled{background:#171411; border-color:#5b5344; color:#f0ece4}
+#lbCap{
+  display:block; width:100%; margin:10px 0 0; resize:none; overflow:hidden;
+  font:600 16px/1.55 var(--body); color:#ffffff;
+  background:#141210; border:1px solid #3b342a; border-radius:10px; padding:10px 12px;
+}
+#lbCap::placeholder{color:#8d8679; font-weight:500}
+#lbCap:focus-visible{outline:2px solid #f59a1b; outline-offset:1px}
+.lb-ask[hidden], .lb-legend[hidden]{display:none}
+.lb-ask{
+  margin:10px 0 0; padding:10px 12px; border-radius:10px;
+  background:#2a2208; border:1px solid #d8a90e; color:#ffe9a3; font:700 14.5px/1.5 var(--body);
+}
+.lb-legend{margin:9px 2px 0; font:600 11.5px/1.5 var(--body); color:#c9c2b4; display:flex; gap:14px; flex-wrap:wrap}
+.lb-legend i{display:inline-block; width:22px; height:5px; border-radius:3px; margin-right:6px; vertical-align:middle}
+body:not(.tab-chat):not(.tab-board) #lessonBar{display:none !important}
+@media (min-width:901px){ #lessonBar{grid-area:lesson; margin-top:0} }
+
+/* ── rail locked to two rows ──
+   Row 1: both teams, field colour, phases, Show. Row 2: the action buttons.
+   As the rail narrows, labels fold into icons step by step instead of wrapping. */
+.rail{flex-direction:column; flex-wrap:nowrap; align-items:stretch; gap:10px; container:rail / inline-size}
+.rail-row{display:flex; align-items:center; gap:10px 12px; flex-wrap:nowrap; min-width:0}
+.rail-top > *{flex:none}
+.rail-top > .team{flex:0 1 auto; min-width:0; overflow:hidden}
+.rail-top > .spacer{flex:1 1 0; min-width:0}
+.rail-top .team select{flex:0 1 auto; min-width:58px; text-overflow:ellipsis; white-space:nowrap; padding-right:22px; background-position:right 7px center}
+.rail-top .team select:not(.squad){width:96px}
+.rail-top .team select.squad{width:116px}
+.rail-top .save-chip{flex:none; padding:7px 9px; white-space:nowrap}
+.rail-top .phase-btn, .rail-top .phase-lbl{white-space:nowrap}
+/* fold levels, added by fitRail() only when row 1 would not fit otherwise */
+.rail.fold1 .rail-top .save-chip .sv-txt{display:none}
+.rail.fold1 .rail-top .save-chip{gap:0}
+.rail.fold2 .rail-top .field-chip .rl-txt{display:none}
+.rail.fold2 .rail-top .field-chip{gap:0}
+.rail.fold3 .rail-top .phase-seg .rl-txt{display:none}
+.rail.fold4 .rail-top #showBtn .rl-txt{display:none}
+.rail.fold4 .rail-top .team select:not(.squad){width:84px}
+.rail.fold4 .rail-top .team select.squad{width:100px}
+.rail.measuring .rail-top > .team, .rail.measuring .rail-top .team select{flex:none; overflow:visible}
+@media (max-width:760px){ .rail-row{flex-wrap:wrap} .rail-top > .spacer{display:none} }
+
+/* ── ink menu: team colours + single colour ── */
+.ink-menu{display:block; width:236px; padding:10px 11px 9px}
+.tools{z-index:30}
+@media (min-width:901px){ .tools .ink-menu{left:calc(100% + 12px); top:auto; bottom:-10px} }
+.tools:has(.ink-menu:not([hidden])){z-index:60}
+.ink-hd{margin:2px 0 7px; font:800 10px/1 var(--body); letter-spacing:.13em; text-transform:uppercase; color:#c9c2b4}
+.ink-hd:not(:first-child){margin-top:12px; padding-top:10px; border-top:1px solid #3b342a}
+.ink-menu .ink-mode{
+  display:flex; align-items:center; gap:9px; width:100%; height:auto; cursor:pointer; text-align:left;
+  font:700 12px/1.2 var(--body); color:#f0ece4; background:#211d18; border:2px solid #3b342a; border-radius:9px; padding:7px 8px;
+}
+.ink-menu .ink-mode:hover{transform:none; border-color:#5b5344}
+.ink-menu .ink-mode.on{border-color:#ffffff}
+.ink-mode i{width:20px; height:20px; border-radius:6px; flex:none; border:1.5px solid #ffffff55}
+.ink-team-row{margin-top:8px}
+.ink-team-lab{display:block; margin:0 0 5px; font:800 11px/1 var(--body); letter-spacing:.04em}
+.ink-team-lab.red{color:#ff8a80} .ink-team-lab.blue{color:#9db6ff}
+.ink-grid.six{display:grid; grid-template-columns:repeat(6, 28px); gap:6px}
+.ink-menu .ink-sw{width:28px; height:28px; border-radius:7px; border:2px solid #00000055; padding:0; cursor:pointer}
+.ink-menu .ink-sw.on{border-color:#ffffff; box-shadow:0 0 0 2px #16181b inset}
+.ink-note{margin:10px 0 0; font:500 10.5px/1.45 var(--body); color:#a39c8f}
 </style>
 </head>
 <body>
@@ -960,7 +1076,7 @@ body.tab-present #presentHint{display:block}
       <select id="sqRed" class="squad" aria-label="Load a squad into the red team"></select>
       <button class="save-chip" type="button" data-team="red" title="Save red's current shape as a formation">
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8l1.5 3.1 3.4.5-2.5 2.4.6 3.4L6 8.6 3 10.2l.6-3.4L1.1 4.4l3.4-.5z" fill="currentColor"/></svg>
-        Save shape
+        <span class="sv-txt">Save shape</span>
       </button>
     </div>
     <div class="team" id="teamBlue">
@@ -970,12 +1086,12 @@ body.tab-present #presentHint{display:block}
       <select id="sqBlue" class="squad" aria-label="Load a squad into the blue team"></select>
       <button class="save-chip" type="button" data-team="blue" title="Save blue's current shape as a formation">
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8l1.5 3.1 3.4.5-2.5 2.4.6 3.4L6 8.6 3 10.2l.6-3.4L1.1 4.4l3.4-.5z" fill="currentColor"/></svg>
-        Save shape
+        <span class="sv-txt">Save shape</span>
       </button>
     </div>
     <span class="spacer"></span>
     <div class="show-wrap">
-      <button class="btn ghost" id="showBtn" type="button" aria-expanded="false" aria-controls="showPop">Show ▾</button>
+      <button class="btn ghost" id="showBtn" type="button" aria-expanded="false" aria-controls="showPop"><span class="rl-txt">Show </span>▾</button>
       <div class="show-pop" id="showPop" hidden>
         <label class="switch"><input type="checkbox" id="tgNum" checked><span class="box" aria-hidden="true"></span><span>Number</span></label>
         <label class="switch"><input type="checkbox" id="tgName" checked><span class="box" aria-hidden="true"></span><span>Name</span></label>
@@ -985,6 +1101,10 @@ body.tab-present #presentHint{display:block}
     <button class="btn feature" id="scenBtn" type="button" title="Load a match situation — low block, high press, corners and more">
       <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><rect x=".9" y=".9" width="12.2" height="10.2" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7 .9v10.2" stroke="currentColor" stroke-width="1.4"/><circle cx="7" cy="6" r="2.1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
       Scenarios
+    </button>
+    <button class="btn lesson" id="lessonBtn" type="button" title="Step-by-step attack and defence sequences, played on the board">
+      <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M1 2.2c2-.9 4-.9 6 0v8.6c-2-.9-4-.9-6 0zM13 2.2c-2-.9-4-.9-6 0v8.6c2-.9 4-.9 6 0z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+      Lessons
     </button>
     <button class="btn ghost" id="importBtn" type="button">Import</button>
     <button class="btn ghost" id="resetBtn" type="button">Reset</button>
@@ -1041,6 +1161,10 @@ body.tab-present #presentHint{display:block}
       <svg width="26" height="12" viewBox="0 0 26 12" aria-hidden="true"><path d="M1 6h24" stroke="currentColor" stroke-width="1.8" stroke-dasharray="1.5 3.5" fill="none" stroke-linecap="round"/></svg>
       MARK
     </button>
+    <button class="tool" type="button" data-tool="press" aria-pressed="false" title="Press — a player closes down an opponent. Line of chevrons ending in a bar. Start on the presser, finish on the opponent.">
+      <svg width="26" height="14" viewBox="0 0 26 14" aria-hidden="true"><path d="M1 7h21" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M6 3.4l3.6 3.6L6 10.6M12 3.4l3.6 3.6-3.6 3.6" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M23.5 1.5v11" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+      PRESS
+    </button>
     <button class="tool" type="button" data-tool="zone" aria-pressed="false" title="Shade a zone — space to attack or defend">
       <svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><rect x="1" y="1.5" width="18" height="11" rx="1.5" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2.5"/></svg>
       ZONE
@@ -1048,20 +1172,19 @@ body.tab-present #presentHint{display:block}
 
     <span class="tool-sep" aria-hidden="true"></span>
     <span class="ink-wrap">
-      <button class="ink-btn" id="inkBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Ink colour">
-        <i id="inkChip" style="background:#7a2fd0"></i><span class="ink-caret">&#9662;</span>
+      <button class="ink-btn" id="inkBtn" type="button" aria-haspopup="true" aria-expanded="false" title="Arrow colours: each team its own colour, or one colour for everything">
+        <i id="inkChip" style="background:#ffd21e"></i><span class="ink-caret">&#9662;</span>
       </button>
       <div class="ink-menu" id="inkMenu" hidden role="menu" aria-label="Ink colours"></div>
     </span>
 
     <span class="tool-sep" aria-hidden="true"></span>
-    <label class="switch" title="Off: lines are straight. On: lines follow your hand."><input type="checkbox" id="tgCurve"><span class="box" aria-hidden="true"></span><span>Curve</span></label>
     <label class="switch"><input type="checkbox" id="tgSeq" checked><span class="box" aria-hidden="true"></span><span>Sequence</span></label>
     <span class="tool-sep" aria-hidden="true"></span>
     <span class="phase-seg" role="group" aria-label="Drawing phase" title="Draw the current picture, then press NEXT PHASE — the move executes and you draw what comes next">
       <button class="phase-btn" type="button" id="phasePrev" disabled title="Back one phase">&#9664;</button>
       <span class="phase-lbl" id="phaseLbl">PHASE 1</span>
-      <button class="phase-btn phase-next" type="button" id="phaseNext" title="Execute this phase and open the next one">NEXT PHASE &#9654;</button>
+      <button class="phase-btn phase-next" type="button" id="phaseNext" title="Execute this phase and open the next one">NEXT<span class="rl-txt"> PHASE</span> &#9654;</button>
       <button class="phase-btn phase-play" type="button" id="userPlay" title="Play the phases as an animation">&#9654;</button>
     </span>
     <span class="spacer"></span>
@@ -1125,6 +1248,34 @@ body.tab-present #presentHint{display:block}
     </div>
   </section>
 
+  <div class="lesson-bar" id="lessonBar" hidden aria-label="Phase notes">
+    <div class="lb-top">
+      <span class="lb-tag" id="lbTag">NOTES</span>
+      <span class="lb-title" id="lbTitle"></span>
+      <span class="lb-step" id="lbStep"></span>
+      <span class="lb-nav">
+        <button type="button" id="lbPrev">&#9664; Back</button>
+        <button type="button" id="lbNext">Next &#9654;</button>
+        <label class="lb-time" title="Seconds each step stays on screen when you press Play">
+          <span>Step time</span>
+          <button type="button" id="lbTimeDown" aria-label="Shorter step time">&minus;</button>
+          <input id="lbTime" type="number" min="1" max="30" step="1" value="4" aria-label="Seconds per step">
+          <button type="button" id="lbTimeUp" aria-label="Longer step time">+</button>
+          <span>s</span>
+        </label>
+        <button type="button" id="lbPlay">&#9654; Play</button>
+        <button type="button" id="lbClose" title="Close the lesson and clear the board">&#10005;</button>
+      </span>
+    </div>
+    <textarea id="lbCap" rows="1" maxlength="600" placeholder="Add a note for this phase"></textarea>
+    <p class="lb-ask" id="lbAsk" hidden></p>
+    <p class="lb-legend" id="lbLegend" hidden>
+      <span><i id="lgRed" style="background:#ffd21e"></i>Your team (Red)</span>
+      <span><i id="lgBlue" style="background:#ffffff"></i>Opponent (Blue)</span>
+      <span>Solid = run</span><span>Chevrons + bar = press</span><span>Dashed = pass</span><span>Wavy = dribble</span><span>Dotted = marking</span>
+    </p>
+  </div>
+
   <section class="panel" id="heatPanel" hidden>
     <div class="panel-hd">
       <h3 id="heatTitle">Heatmap</h3>
@@ -1160,7 +1311,7 @@ body.tab-present #presentHint{display:block}
     <div class="playlog-col" data-team="blue"><h4 id="plHdBlue">Blue</h4><ol id="plBlue"></ol></div>
   </div>
 
-  <p class="hint">Try <b>Scenarios</b> for low blocks, presses and set pieces · in <b>MOVE</b> mode drag players and the ball; click a magnet to rate, sub or add a face · pick a <b>drawing tool</b> to sketch runs, passes and zones — click any drawing to reshape it, Esc steps back, Ctrl+Z undoes, Delete removes · <b>Export / Import</b> carry everything as JSON.</p>
+  <p class="hint">Open <b>Lessons</b> for step-by-step attack and defence sequences · try <b>Scenarios</b> for low blocks, presses and set pieces · in <b>MOVE</b> mode drag players and the ball; click a magnet to rate, sub or add a face · pick a <b>drawing tool</b> to sketch runs, passes and zones — click any drawing to reshape it, Esc steps back, Ctrl+Z undoes, Delete removes · <b>Export / Import</b> carry everything as JSON.</p>
 </main>
 
 <aside class="chat" aria-label="Board analyst">
@@ -1287,6 +1438,21 @@ body.tab-present #presentHint{display:block}
         <span class="scen-err" id="scenErr"></span>
       </div>
     </div>
+  </div>
+</div>
+
+<div class="modal" id="lessonModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lessonTitle">
+    <div class="sheet-hd">
+      <div>
+        <h2 id="lessonTitle">Lessons</h2>
+        <p>Each lesson is one sequence. Load it, then step through with Next or press Play. You are always Red. Change the arrow colours from the colour button in the left tool column.</p>
+      </div>
+      <button class="icon-btn" id="lessonClose" type="button" aria-label="Close lessons">
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <ul class="scen-list lesson-list" id="lessonList"></ul>
   </div>
 </div>
 
@@ -1528,8 +1694,12 @@ const sel  = {red:$("selRed"),  blue:$("selBlue")};
 const tDiv = {red:$("teamRed"), blue:$("teamBlue")};
 const pop = $("pop"), popName = $("popName"), popErr = $("popErr");
 const players = new Map();                                // id → {id,team,role,x,y,label,n,el}
+/* Stable identity for a player, named or not. Works on live magnets (label, n) and on
+   exported rows (role, number). Without a squad two centre backs are both "CB", so the
+   fallback carries the shirt number: "CB 5". */
+const idName = p => p.name || (((p.label !== undefined ? p.label : p.role) || "P") + " " + (p.n !== undefined ? p.n : p.number));
 const DEFAULT_SHAPE = {red:"4-3-3", blue:"4-3-3"};          // what Reset returns to
-const DEFAULT_SQUAD = {red:"Real Madrid", blue:"Barcelona"}; // the default match-up
+const DEFAULT_SQUAD = {red:"", blue:""};                     // no squad by default: plain numbered magnets
 const lastStock = {red:"4-4-2", blue:"4-3-3"};
 let zTop = 5, toastTimer = 0, delayTimer = 0;
 
@@ -1684,7 +1854,7 @@ function markCustom(team){
 
 /* ── dragging ───────────────────────────────────────────── */
 function attachDrag(el){
-  let off = null, start = null, moved = false;
+  let off = null, start = null, moved = false, home = null;
   el.addEventListener("pointerdown", e => {
     e.preventDefault();
     const p = players.get(el.dataset.id);
@@ -1694,6 +1864,7 @@ function attachDrag(el){
     const cur = toBoard(p);
     off = {x:bx - cur.x, y:by - cur.y};
     start = {x:e.clientX, y:e.clientY};
+    home = {x:p.x, y:p.y};
     moved = false;
     el.setPointerCapture(e.pointerId);
     el.classList.add("drag");
@@ -1709,9 +1880,27 @@ function attachDrag(el){
     const by = clampB((e.clientY - r.top)/r.height*100 - off.y);
     Object.assign(p, toPitch({x:bx, y:by}));
     render(p);
-    markCustom(p.team);
+    if (userPhase <= 1) markCustom(p.team);                // a later-phase drag leaves the starting shape alone
   });
-  const end = () => { off = null; el.classList.remove("drag"); };
+  const end = () => {
+    const wasDragging = !!off;
+    off = null; el.classList.remove("drag");
+    /* In phase 2+ a drag does not change the starting picture. It records where this
+       player stands as the phase opens — a reaction with no arrow. */
+    if (wasDragging && moved && home && typeof userPhase !== "undefined" && userPhase > 1){
+      const p = players.get(el.dataset.id);
+      const to = {x:p.x, y:p.y};
+      p.x = home.x; p.y = home.y;
+      render(p);
+      const key = ukey(p.team, idName(p));
+      const old = REPOS.findIndex(r => r.phase === userPhase && r.key === key);
+      if (old >= 0) REPOS.splice(old, 1);
+      REPOS.push({seq:++shapeSeq, phase:userPhase, key, x:to.x, y:to.y});
+      renderShapes();
+      say("Moved for phase " + userPhase + " only. Go to phase 1 to change the starting position.");
+    }
+    home = null;
+  };
   el.addEventListener("pointerup", end);
   el.addEventListener("pointercancel", end);
   el.addEventListener("click", () => {                     // a tap (or Enter/Space) opens ratings
@@ -2026,22 +2215,55 @@ for (const t of ["red","blue"]){
      dribble  wavy arrow           — carrying the ball
      shot     double-line arrow    — a strike at goal
      hold     arrow with end bar   — move here and stay
+     press    chevrons + end bar   — closing down an opponent
      link     dotted, no head      — marking job or passing lane
      zone     shaded rectangle     — space to attack, press, or protect
      line     barred straight line — defensive height / offside line          */
 const drawSvg = $("draw"), capLayer = $("capture");
 const SHAPES = [];                                         // {id,type,pts:[{x,y}],ink}
 const ARROWED = new Set(["run","pass","dribble","shot","lob"]);
-const CURVABLE = new Set(["run","pass","dribble","shot","link"]);
-let tool = "none", ink = "#7a2fd0", shapeSeq = 0, drawing = null, curveOn = false;   // purple by default
+let tool = "none", ink = "team", shapeSeq = 0, drawing = null;   // each team's own colour by default
+/* "team" ink means: draw in the colour of the team that makes the move. Red's arrows and
+   Blue's arrows differ at a glance; zones and lines (no team) use the neutral zone colour.
+   Both team colours are the viewer's choice (ink menu) and are remembered in this browser. */
+const TEAM_INK = {red:"#ffd21e", blue:"#ffffff"};
+const ZONE_INK = "#ff8a1f";
+try {
+  const saved = JSON.parse(localStorage.getItem("ftb.teamInk") || "null");
+  for (const t of ["red", "blue"])
+    if (saved && /^#[0-9a-f]{6}$/i.test(saved[t] || "")) TEAM_INK[t] = saved[t];
+} catch (e) {}
+const inkOf = s => s.ink === "team" ? (s.team === "red" || s.team === "blue" ? TEAM_INK[s.team] : ZONE_INK)
+                                    : (s.ink || "#7a2fd0");
+function isLightInk(hex){
+  const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || "");
+  if (!m) return false;
+  const [r, g, b] = m.slice(1).map(h => parseInt(h, 16) / 255);
+  return 0.2126*r + 0.7152*g + 0.0722*b > 0.6;
+}
 let userPhase = 1;                                         // the phase you draw into AND view
 const MAX_USER_PHASE = 9;
 const shPhase = s => Math.max(1, Math.min(MAX_USER_PHASE, Math.floor(+s.phase) || 1));
 const userMaxPhase = () => SHAPES.reduce((m, s) => Math.max(m, shPhase(s)), 1);
+/* Silent repositions: at the START of `phase`, `key` simply stands at x,y. No arrow —
+   this is how a whole block slides across without eleven lines on the board.
+   CAPTIONS holds one note per phase; LESSON is set while a built-in lesson is loaded. */
+const REPOS = [];                                          // {seq, phase, key, x, y}
+const CAPTIONS = {};                                       // phase → text
+let LESSON = null;                                         // {id, title, ask, last}
+const reposMax = () => REPOS.reduce((m, r) => Math.max(m, r.phase), 1);
+const capMax = () => Object.keys(CAPTIONS).reduce((m, k) => CAPTIONS[k] ? Math.max(m, +k) : m, 0);
+const storyEnd = () => Math.min(MAX_USER_PHASE, Math.max(
+  LESSON ? LESSON.last : 1,
+  SHAPES.length ? userMaxPhase() + (LESSON ? 0 : 1) : 1,   // one past the last drawn phase, so its moves execute
+  reposMax(), capMax()));
+function clearStory(){                                     // drop repositions, notes and the lesson
+  REPOS.length = 0;
+  for (const k of Object.keys(CAPTIONS)) delete CAPTIONS[k];
+  LESSON = null;
+}
 let selIdx = null, editDrag = null;                        // the shape being edited, and the live drag
-/* Curve off → these tools snap start-to-end as a straight line; on → they follow the hand.
-   A lob is always arced: the bow IS the notation, so it never straightens. */
-const isFreehand = t => curveOn && CURVABLE.has(t);
+/* Every line is drawn straight, start to end. A lob still arcs: the bow IS the notation. */
 
 const VX = b => b.x * 13.91, VY = b => b.y * 10;           // board-% → viewBox units
 const toView = p => { const b = toBoard(p); return {x:VX(b), y:VY(b)}; };
@@ -2136,6 +2358,37 @@ function endBar(v, half, color, w){                        // the "stop here" ba
   });
 }
 
+/* A press reads differently from a run at a glance: chevrons march along the line
+   and it ends in a bar where the presser stops, right in front of his man. */
+const PRESS_GAP = 58;                                      // view units: just over one magnet, so the two never overlap
+function pressStop(from, target){                          // where a press from `from` onto `target` ends
+  const dx = (target.x - from.x) * 13.91, dy = (target.y - from.y) * 10;   // measured as drawn
+  const d = Math.hypot(dx, dy);
+  if (d <= PRESS_GAP + 6) return {x:target.x, y:target.y};
+  const k = (d - PRESS_GAP) / d;
+  return {x: from.x + (target.x - from.x) * k, y: from.y + (target.y - from.y) * k};
+}
+function pressMarks(v, color, W){
+  const g = el("g", {});
+  const a = v[0], b = v[v.length - 1];
+  const len = dist(a, b);
+  if (len < 1) return g;
+  const ux = (b.x - a.x) / len, uy = (b.y - a.y) / len, nx = -uy, ny = ux;
+  const size = 12, gap = 32;
+  const spots = [];
+  for (let t = 34; t < len - 16; t += gap) spots.push(t);
+  if (!spots.length) spots.push(len * 0.55);
+  for (const t of spots){
+    const cx = a.x + ux * t, cy = a.y + uy * t;            // the chevron's point, facing the target
+    const bx = cx - ux * size, by = cy - uy * size;
+    g.appendChild(el("path", {
+      d:`M${bx + nx * size} ${by + ny * size}L${cx} ${cy}L${bx - nx * size} ${by - ny * size}`,
+      stroke:color, "stroke-width":W, fill:"none", "stroke-linecap":"round", "stroke-linejoin":"round"}));
+  }
+  g.appendChild(endBar(v, 19, color, W + 2));
+  return g;
+}
+
 function offsetPath(v, off){                               // parallel copy, for the double-line shot
   const out = [];
   for (let i = 0; i < v.length; i++){
@@ -2158,8 +2411,8 @@ let hlId = null;                                           // shape id currently
 
 function plName(g){                                        // "Yamal (10)", or "#10" without a name
   if (!g) return "someone";
-  const live = [...players.values()].find(q => ukey(q.team, q.name || q.role) === ukey(g.team, g.name));
-  const nm = live ? shortName(live) : (g.name && !/^[A-Z]{1,3}\d*$/.test(g.name) ? g.name.split(" ").pop() : "");
+  const live = [...players.values()].find(q => ukey(q.team, idName(q)) === ukey(g.team, g.name));
+  const nm = live ? shortName(live) : (g.name && !/^[A-Z]{1,4} ?\d*$/.test(g.name) ? g.name.split(" ").pop() : "");
   const num = g.n != null ? g.n : (live ? live.n : null);
   if (nm && num != null) return nm + " (" + num + ")";
   if (nm) return nm;
@@ -2208,6 +2461,13 @@ function plSentence(sh, posMap, all){
                                     plNearest(posMap, p.pts[p.pts.length-1], 6, p.team || null) === null);
     if (isReceive) return runner + " runs onto it.";
     return runner + " runs into " + plSpot(sh.pts[sh.pts.length - 1]) + ".";
+  }
+  if (sh.type === "press"){
+    const mover = sh.moverKey ? sh.moverKey.split("|") : null;
+    const presser = mover ? plName({team:mover[0], name:mover[1]}) : who;
+    const oppTeam = sh.team === "red" ? "blue" : sh.team === "blue" ? "red" : null;
+    const opp = plNearest(posMap, E, 7, oppTeam);
+    return presser + " presses " + (opp ? plName(opp) : plSpot(E)) + ".";
   }
   if (sh.type === "link"){
     const oppTeam = sh.team === "red" ? "blue" : sh.team === "blue" ? "red" : null;
@@ -2263,7 +2523,7 @@ function renderPlaylog(){
 /* ── manual phases ──────────────────────────────────────────
    You draw INTO the selected phase. Earlier phases linger faintly, players
    who ran/dribbled/held ghost forward, and the play button animates it.  */
-const U_MOVERS = new Set(["run", "dribble"]);
+const U_MOVERS = new Set(["run", "dribble", "press"]);
 const ukey = (team, name) => (team || "?") + "|" + (name || "?");
 
 function nearestProjected(pt, radius){                     // nearest player AS OF the current phase
@@ -2342,19 +2602,25 @@ function projectUserPositions(phase){
   const board = boardJSON();
   for (const team of ["red", "blue"])
     for (const p of (board.teams?.[team]?.players || []))
-      pos.set(ukey(team, p.name || p.role), {x:p.x, y:p.y, team, name:p.name || p.role, n:p.n != null ? p.n : p.number});
-  for (let q = 2; q <= phase; q++)
+      pos.set(ukey(team, idName(p)), {x:p.x, y:p.y, team, name:idName(p), n:p.n != null ? p.n : p.number});
+  for (let q = 2; q <= phase; q++){
     for (const sh of SHAPES){
       if (shPhase(sh) !== q - 1 || !U_MOVERS.has(sh.type) || !sh.moverKey) continue;
       const g = pos.get(sh.moverKey);
       if (g){ const e = sh.pts[sh.pts.length - 1]; g.x = e.x; g.y = e.y; }
     }
+    for (const r of REPOS){                                // reactions: where he stands as phase q opens
+      if (r.phase !== q) continue;
+      const g = pos.get(r.key);
+      if (g){ g.x = r.x; g.y = r.y; }
+    }
+  }
   return pos;
 }
 
 let repClipSeq = 0;
 function replicaMagnet(g, key){                            // mirrors the live magnet display format
-  const live = [...players.values()].find(q => ukey(q.team, q.name || q.role) === key);
+  const live = [...players.values()].find(q => ukey(q.team, idName(q)) === key);
   const cls = document.body.classList;
   const showNum = cls.contains("show-num"), showName = cls.contains("show-name"),
         showFace = cls.contains("show-face");
@@ -2411,7 +2677,7 @@ function userGhosts(svg, ghostFrom){
   const gG = el("g", {class:"ai-ghosts"});
   const tracks = [];
   for (const [key, g] of nowPos){
-    const live = board.teams?.[g.team]?.players?.find(p => (p.name || p.role) === g.name);
+    const live = board.teams?.[g.team]?.players?.find(p => idName(p) === g.name);
     if (!live || (Math.abs(live.x - g.x) < 1 && Math.abs(live.y - g.y) < 1)) continue;
     const v = toView(g);
     const grp = replicaMagnet(g, key);
@@ -2461,7 +2727,7 @@ function syncProjectionVisibility(){
     const board = boardJSON();
     const check = (posMap, rawBall) => {
       for (const [key, g] of posMap){
-        const live = board.teams?.[g.team]?.players?.find(p => (p.name || p.role) === g.name);
+        const live = board.teams?.[g.team]?.players?.find(p => idName(p) === g.name);
         if (live && (Math.abs(live.x - g.x) >= 1 || Math.abs(live.y - g.y) >= 1)) hidden.add(key);
       }
       if (rawBall){
@@ -2469,12 +2735,12 @@ function syncProjectionVisibility(){
         if (Math.hypot(disp.x - liveBallDisplay().x, disp.y - liveBallDisplay().y) >= 1) hideBall = true;
       }
     };
-    if (userPhase > 1 && SHAPES.length)
+    if (userPhase > 1 && (SHAPES.length || REPOS.length))
       check(projectUserPositions(userPhase), projectedBallPos(userPhase));
     if (AI.items.length && AI.phase > 1)
       check(projectPositions(board, AI.phase), aiBallPos(AI.phase));
     for (const q of players.values())
-      q.el.style.visibility = hidden.has(ukey(q.team, q.name || q.role)) ? "hidden" : "";
+      q.el.style.visibility = hidden.has(ukey(q.team, idName(q))) ? "hidden" : "";
     ballEl.style.visibility = hideBall ? "hidden" : "";
   } catch (e) {}
 }
@@ -2502,6 +2768,7 @@ function renderShapes(preview, ghostFrom){
   try { if (userMaxPhase() > 1 || userPhase > 1) userGhosts(drawSvg, ghostFrom); } catch (e) {}
   try { syncProjectionVisibility(); } catch (e) {}
   try { renderPlaylog(); } catch (e) {}
+  try { renderLessonBar(); } catch (e) {}
 
   all.forEach(raw => {
     const s = raw.type === "through"    ? {...raw, type:"pass"}
@@ -2512,7 +2779,7 @@ function renderShapes(preview, ghostFrom){
     const v = s.pts.map(toView);
     if (v.length < 2) return;
     const g = el("g", faint ? {opacity:.14} : {});
-    const W = 5.5, color = s.ink;
+    const W = 5.5, color = inkOf(s);
     if (s.id === hlId && !faint){                          // halo for the play-by-play highlight
       const hd = s.type === "zone"
         ? null
@@ -2529,7 +2796,7 @@ function renderShapes(preview, ghostFrom){
       if (s.n){                                            // its own id, so zones can be told apart
         const tag = el("g", {class:"seq"});
         tag.appendChild(el("rect", {x:x + 7, y:y + 7, width:36, height:24, rx:7, fill:color}));
-        const t = el("text", {x:x + 25, y:y + 19, fill:"#fff", "font-family":"system-ui, sans-serif",
+        const t = el("text", {x:x + 25, y:y + 19, fill:isLightInk(color) ? "#16181b" : "#fff", "font-family":"system-ui, sans-serif",
                               "font-size":14, "font-weight":800, "text-anchor":"middle", "dominant-baseline":"central"});
         t.textContent = "Z" + s.n;
         tag.appendChild(t);
@@ -2562,6 +2829,7 @@ function renderShapes(preview, ghostFrom){
       }
       if (ARROWED.has(s.type)) g.appendChild(arrowHead(v, s.type === "shot" ? 28 : 21, color));
       if (s.type === "hold")   g.appendChild(endBar(v, 15, color, W));
+      if (s.type === "press")  g.appendChild(pressMarks(v, color, W));
     }
 
     // sequence badge at the start of the move
@@ -2569,7 +2837,7 @@ function renderShapes(preview, ghostFrom){
       const seq = el("g", {class:"seq"});
       const ring = s.team === "red" ? "#d63a2f" : s.team === "blue" ? "#2a5bd0" : "#fbfaf6";
       seq.appendChild(el("circle", {cx:v[0].x, cy:v[0].y, r:13, fill:color, stroke:ring, "stroke-width":3.5}));
-      const t = el("text", {x:v[0].x, y:v[0].y, fill:"#fff", "font-family":"system-ui, sans-serif",
+      const t = el("text", {x:v[0].x, y:v[0].y, fill:isLightInk(color) ? "#16181b" : "#fff", "font-family":"system-ui, sans-serif",
                             "font-size":16, "font-weight":700,
                             "text-anchor":"middle", "dominant-baseline":"central"});
       t.textContent = s.n;
@@ -2703,25 +2971,74 @@ const INK_PALETTE = [
   ["Red","#d63a2f"],   ["Orange","#e07b12"],["Yellow","#d8a90e"],["Green","#1f9d55"],
   ["Teal","#0f9b8e"],  ["Blue","#2a5bd0"],  ["Purple","#7a2fd0"],["Pink","#d6409f"],
 ];
-(function buildInkMenu(){
+const TEAM_PALETTE = [
+  ["Yellow","#ffd21e"], ["White","#ffffff"], ["Orange","#ff8a1f"], ["Cyan","#22d3ee"],
+  ["Pink","#ff5fb2"],   ["Lime","#b8e34d"],  ["Sky","#7dc4ff"],    ["Red","#e5322b"],
+  ["Blue","#2a5bd0"],   ["Purple","#7a2fd0"],["Black","#16181b"],  ["Navy","#1e2a78"],
+];
+function paintInkChip(){
+  const chip = $("inkChip");
+  chip.style.background = ink === "team"
+    ? `linear-gradient(135deg, ${TEAM_INK.red} 0 50%, ${TEAM_INK.blue} 50% 100%)` : ink;
+}
+function setTeamInk(team, hex){
+  TEAM_INK[team] = hex;
+  try { localStorage.setItem("ftb.teamInk", JSON.stringify(TEAM_INK)); } catch (e) {}
+  paintInkChip();
+  buildInkMenu();
+  renderShapes();
+}
+function buildInkMenu(){
   const menu = $("inkMenu");
-  for (const [name, hex] of INK_PALETTE){
+  menu.innerHTML = "";
+  const head = (txt) => { const h = document.createElement("p"); h.className = "ink-hd"; h.textContent = txt; menu.appendChild(h); };
+  const swatch = (name, hex, on, onPick, label) => {
     const b = document.createElement("button");
     b.type = "button";
+    b.className = "ink-sw" + (on ? " on" : "");
     b.style.background = hex;
     b.title = name;
-    b.setAttribute("aria-label", name + " ink");
-    if (hex === ink) b.classList.add("on");
-    b.addEventListener("click", () => {
-      ink = hex;
-      $("inkChip").style.background = hex;
-      for (const o of menu.children) o.classList.toggle("on", o === b);
-      menu.hidden = true;
-      $("inkBtn").setAttribute("aria-expanded", "false");
-    });
-    menu.appendChild(b);
+    b.setAttribute("aria-label", label);
+    b.addEventListener("click", e => { e.stopPropagation(); onPick(); });
+    return b;
+  };
+  const close = () => { menu.hidden = true; $("inkBtn").setAttribute("aria-expanded", "false"); };
+
+  head("Team colours");
+  const mode = document.createElement("button");
+  mode.type = "button";
+  mode.className = "ink-mode" + (ink === "team" ? " on" : "");
+  mode.innerHTML = `<i style="background:linear-gradient(135deg, ${TEAM_INK.red} 0 50%, ${TEAM_INK.blue} 50% 100%)"></i>Each team its own colour`;
+  mode.addEventListener("click", e => { e.stopPropagation(); ink = "team"; paintInkChip(); buildInkMenu(); close(); });
+  menu.appendChild(mode);
+  for (const team of ["red", "blue"]){
+    const row = document.createElement("div");
+    row.className = "ink-team-row";
+    const lab = document.createElement("span");
+    lab.className = "ink-team-lab " + team;
+    lab.textContent = team === "red" ? "Red team" : "Blue team";
+    row.appendChild(lab);
+    const grid = document.createElement("div");
+    grid.className = "ink-grid six";
+    for (const [name, hex] of TEAM_PALETTE)
+      grid.appendChild(swatch(name, hex, TEAM_INK[team].toLowerCase() === hex.toLowerCase(),
+        () => setTeamInk(team, hex), name + " for the " + team + " team"));
+    row.appendChild(grid);
+    menu.appendChild(row);
   }
-})();
+  head("One colour for everything");
+  const grid = document.createElement("div");
+  grid.className = "ink-grid six";
+  for (const [name, hex] of INK_PALETTE)
+    grid.appendChild(swatch(name, hex, ink === hex, () => { ink = hex; paintInkChip(); buildInkMenu(); close(); }, name + " ink"));
+  menu.appendChild(grid);
+  const note = document.createElement("p");
+  note.className = "ink-note";
+  note.textContent = "Applies to new drawings. Team colours also recolour lessons and drawings already made in team colours.";
+  menu.appendChild(note);
+}
+buildInkMenu();
+paintInkChip();
 $("inkBtn").addEventListener("click", e => {
   e.stopPropagation();
   const menu = $("inkMenu");
@@ -2735,21 +3052,24 @@ document.addEventListener("click", e => {
   }
 });
 
-$("tgCurve").addEventListener("change", e => { curveOn = e.target.checked; });
 $("tgSeq").addEventListener("change", e =>
   document.body.classList.toggle("show-seq", e.target.checked));
 document.body.classList.add("show-seq");
 
 $("undoBtn").addEventListener("click", () => {
-  if (!SHAPES.length){ say("Nothing to undo"); return; }
-  SHAPES.pop();
+  if (!SHAPES.length && !REPOS.length){ say("Nothing to undo"); return; }
+  const lastShape = SHAPES.length ? (+String(SHAPES[SHAPES.length - 1].id).slice(1) || 0) : -1;
+  const lastRepo  = REPOS.length ? REPOS[REPOS.length - 1].seq : -1;
+  if (lastRepo > lastShape) REPOS.pop(); else SHAPES.pop();   // whichever was made last
   selIdx = null;
   renumber(); renderShapes();
   say("Undone");
 });
 $("clearBtn").addEventListener("click", () => {
-  if (!SHAPES.length){ say("Nothing to clear"); return; }
+  if (!SHAPES.length && !REPOS.length && !LESSON && !capMax()){ say("Nothing to clear"); return; }
+  stopUserPlay();
   SHAPES.length = 0;
+  clearStory();
   selIdx = null;
   hlId = null;
   setUserPhase(1, false);                                  // re-renders shapes and the play-by-play
@@ -2827,6 +3147,23 @@ capLayer.addEventListener("pointerdown", e => {
     renderShapes(drawing);
     return;
   }
+  if (tool === "press"){                                   // a press runs from a player onto an OPPONENT
+    const hit = nearestProjected(p, 8);
+    if (!hit){
+      say("A press starts from a player. Begin on the man who presses, finish on the opponent.");
+      return;
+    }
+    const bp = projectedBallPos(userPhase);
+    if (bp && Math.hypot(hit.g.x - bp.x, hit.g.y - bp.y) <= 4.5){
+      say("He has the ball. A press is made by a player without it.");
+      return;
+    }
+    drawing = {id:"s" + (++shapeSeq), type:tool, ink, pts:[{x:hit.g.x, y:hit.g.y}, p], n:null,
+               phase:userPhase, markFromTeam:hit.g.team, team:hit.g.team};
+    capLayer.setPointerCapture(e.pointerId);
+    renderShapes(drawing);
+    return;
+  }
   if (tool === "run"){                                     // movement belongs to a player
     const hit = nearestProjected(p, 8);
     if (!hit){
@@ -2886,13 +3223,7 @@ capLayer.addEventListener("pointermove", e => {
   }
   if (!drawing) return;
   const p = atPointer(e);
-  if (isFreehand(drawing.type)){
-    const last = drawing.pts[drawing.pts.length - 1];
-    if (dist(last, p) < 1.1) return;                       // thin the trail as it's captured
-    drawing.pts.push(p);
-  } else {
-    drawing.pts[1] = p;                                    // zone and line are corner-to-corner
-  }
+  drawing.pts[1] = p;                                      // straight start-to-end (zones corner-to-corner)
   renderShapes(drawing);
 });
 
@@ -2926,6 +3257,19 @@ function finishDrawing(){
     delete s.srcKey; delete s.srcTeam;
     s.autoRun = {pts:[{x:recv.g.x, y:recv.g.y}, {x:E.x, y:E.y}], moverKey:recv.key,
                  nm:(recv.g.name || "").split(" ").pop()};
+  }
+  if (s.type === "press"){                                 // a press must END on an opponent
+    const end = nearestProjected(s.pts[s.pts.length - 1], 8);
+    if (!end){
+      say("A press ends on the opponent being pressed. Finish the line on his magnet.");
+      renderShapes(); return;
+    }
+    if (end.g.team === s.markFromTeam){
+      say("You can't press a teammate. Finish the line on an opposite team player.");
+      renderShapes(); return;
+    }
+    s.pts = [s.pts[0], pressStop(s.pts[0], end.g)];        // he stops right in front of his man
+    delete s.markFromTeam;
   }
   if (s.type === "link"){                                  // marking must END on an opponent
     const end = nearestProjected(s.pts[s.pts.length - 1], 8);
@@ -2994,6 +3338,7 @@ document.addEventListener("keydown", e => {
   const t = e.target;
   if (t && typeof t.matches === "function" && t.matches("input, select, textarea")) return;
   if (e.key === "Escape" && !scenModal.hidden){ closeScen(); return; }
+  if (e.key === "Escape" && !$("lessonModal").hidden){ $("lessonModal").hidden = true; return; }
   if (e.key === "Escape" && tool !== "none"){
     if (tool === "edit" && selIdx !== null){ selIdx = null; renderShapes(); return; }
     setTool("none"); return;
@@ -3146,6 +3491,406 @@ for (const b of document.querySelectorAll("[data-cap]")){
   });
 }
 
+/* ── lessons ────────────────────────────────────────────────
+   A lesson is one complete sequence: both teams' starting picture, then steps.
+   You are always RED; Blue is the opponent. Arrows use team ink (TEAM_INK), yellow and white by default.
+   Rows are ABSOLUTE pitch coords [x, y, label] for both teams (no mirroring),
+   in squad slot order. Players are referenced as "r"/"b" + label, e.g. "rDM".
+   Each step:
+     cap   the note shown under the pitch; {rDM} becomes that player's name or "Red 6"
+     rep   silent repositions as this step opens: [ref, x, y]
+     acts  ["pass"|"lob", from, to]            to = ref or [x,y]
+           ["through"|"lobthrough", from, runner, [x,y]]   pass into space + the run onto it
+           ["run"|"dribble"|"shot", who, [x,y]]
+           ["press", who, opponent, [x,y]?]   closes him down; optional exact stopping point
+           ["mark", who, opponent]   ["zone", [x1,y1], [x2,y2]]
+   The ball moves once per step, like everywhere else on the board.            */
+const L_NUM = {GK:1, RB:2, LB:3, RCB:4, LCB:5, DM:6, RW:7, RCM:8, ST:9, LCM:10, LW:11, SS:10, LM:11, RM:7};
+const LESSON_GROUPS = [
+  ["b", "Duel 1 · Build-up against a high press"],
+  ["p", "Duel 2 · Progression against a mid block"],
+  ["c", "Duel 3 · Chance creation against a low block"],
+  ["t", "Transitions · The moment the ball changes sides"],
+];
+const LESSONS = [
+  { id:"b1", group:"b", title:"Build-up 1: the 6 drops to make a back three",
+    desc:"Attack. Two strikers press your two centre backs. Add a third player and one of you is free.",
+    ball:"rGK",
+    red:[[5,50,"GK"],[40,6,"LB"],[13,34,"LCB"],[13,66,"RCB"],[40,94,"RB"],[44,34,"LCM"],[26,50,"DM"],[44,66,"RCM"],[62,10,"LW"],[64,50,"ST"],[62,90,"RW"]],
+    blue:[[93,50,"GK"],[72,84,"LB"],[76,60,"LCB"],[76,40,"RCB"],[72,16,"RB"],[23,62,"SS"],[48,62,"LCM"],[48,38,"RCM"],[46,86,"LM"],[23,38,"ST"],[46,14,"RM"]],
+    steps:[
+      {cap:"Blue presses with 2 strikers, {bST} and {bSS}, against your 2 centre backs. That is 2 v 2. No centre back is free, so the keeper has no safe pass. {rDM} drops between the centre backs and they split wide.",
+       acts:[["mark","bST","rLCB"],["mark","bSS","rRCB"],["run","rDM",[11,50]],["run","rLCB",[15,18]],["run","rRCB",[15,82]]]},
+      {cap:"Now it is 3 v 2 in the first line. The keeper passes to {rDM}. One striker has to leave his man to press him.",
+       acts:[["pass","rGK","rDM"],["press","bST","rDM"]]},
+      {cap:"{bST} left his man to press. So {rLCB} is free. {rDM} passes to him at once, before the press arrives.",
+       acts:[["pass","rDM","rLCB"]]},
+      {cap:"{rLCB} has time and space, so he carries the ball forward. Blue's first pressing line is beaten. Now a Blue midfielder must leave his own man to stop him.",
+       acts:[["dribble","rLCB",[32,22]]]},
+      {cap:"Principle: build with one more player than they press with. 2 strikers press, so you build with 3. The spare man carries the ball out."}
+    ],
+    ask:"Blue now presses with 3 forwards against your back three. It is 3 v 3 again. Who is your spare man now?" },
+
+  { id:"b2", group:"b", title:"Build-up 2: the third man (up, back, through)",
+    desc:"Attack. Your free player is hidden behind a presser. Reach him with two passes instead of one.",
+    ball:"rLCB",
+    red:[[5,50,"GK"],[30,7,"LB"],[13,32,"LCB"],[13,68,"RCB"],[30,93,"RB"],[42,34,"LCM"],[27,50,"DM"],[42,66,"RCM"],[60,10,"LW"],[63,50,"ST"],[60,90,"RW"]],
+    blue:[[93,50,"GK"],[66,86,"LB"],[70,58,"LCB"],[70,42,"RCB"],[66,14,"RB"],[50,58,"LCM"],[56,48,"DM"],[47,35,"RCM"],[22,64,"LW"],[19,39,"ST"],[34,13,"RW"]],
+    steps:[
+      {cap:"{rLCB} has the ball. {bST} presses him and stands on the line between him and {rDM}. This is called a cover shadow. {rDM} is free, but the direct pass to him is blocked.",
+       acts:[["mark","bST","rDM"]]},
+      {cap:"Up. {rLCB} passes forward to {rLCM}. He has a marker, {bRCM}, on his back, so he cannot turn.",
+       acts:[["pass","rLCB","rLCM"]]},
+      {cap:"Back. {rLCM} lays the ball off first time to {rDM}. Now {rDM} has the ball and is facing forward. You did not break the cover shadow. You went around it.",
+       acts:[["pass","rLCM","rDM"]]},
+      {cap:"Through. {rDM} plays forward to {rRCM}, who is free on the far side. Three passes, and Blue's first line is out of the game.",
+       acts:[["pass","rDM","rRCM"]]},
+      {cap:"Principle: when the free man cannot receive from the first player, he receives from the second. He is called the third man. Up, back, through."}
+    ],
+    ask:"{bRCM} stops marking {rLCM} and stands on the lay-off line instead. What can {rLCM} do now?" },
+
+  { id:"b3", group:"b", title:"High press: the trap on the touchline",
+    desc:"Defence. Leave one pass open on purpose, then close everything after it.",
+    ball:"bGK",
+    red:[[14,50,"GK"],[52,14,"LB"],[33,42,"LCB"],[33,58,"RCB"],[50,86,"RB"],[63,38,"LCM"],[55,50,"DM"],[63,62,"RCM"],[78,28,"LW"],[79,52,"ST"],[77,76,"RW"]],
+    blue:[[95,50,"GK"],[72,93,"LB"],[87,68,"LCB"],[87,32,"RCB"],[72,7,"RB"],[58,66,"LCM"],[73,50,"DM"],[58,34,"RCM"],[42,90,"LW"],[38,50,"ST"],[42,10,"RW"]],
+    steps:[
+      {cap:"Blue builds from the back. You do not chase the keeper. {rST} stands in front of {bDM}, so the middle is closed. You leave one pass open on purpose: the pass to {bRCB}.",
+       acts:[["mark","rST","bDM"],["pass","bGK","bRCB"]]},
+      {cap:"That pass is your trigger. {rST} presses {bRCB} from the inside, so the pass back to the keeper is blocked. {rLCM} jumps onto {bDM}. Only one pass is left: wide to {bRB}.",
+       acts:[["press","rST","bRCB",[89,37]],["press","rLCM","bDM"],["pass","bRCB","bRB"]]},
+      {cap:"The trap closes. {bRB} is next to the touchline, so he can only play forward or inside. {rLW} presses him. {rLB} moves tight to {bRW}. The rest of your team slides across. The touchline is your extra defender.",
+       rep:[["rDM",62,37],["rRCM",64,54],["rRW",80,60],["rRB",48,70],["rRCB",33,54],["rLCB",35,38],["rGK",18,44]],
+       acts:[["zone",[40,1],[84,24]],["press","rLW","bRB",[75,12]],["run","rLB",[46,11]]]},
+      {cap:"{bRB} has no free teammate. He plays the only pass he can see, down the line. {rLB} steps in front of {bRW} and wins the ball.",
+       acts:[["pass","bRB",[46,11]]]},
+      {cap:"Principle: a press is a plan. You leave one pass open, and you close everything after it. You won the ball high up the pitch while Blue is spread out."}
+    ],
+    ask:"{rLW} is two seconds late, so {bRB} has time to look up. What happens to your trap?" },
+
+  { id:"p1", group:"p", title:"Progression 1: the switch of play",
+    desc:"Attack. A compact block protects one side only. Move the ball to the other side before the block arrives.",
+    ball:"rLB",
+    red:[[12,50,"GK"],[50,8,"LB"],[34,34,"LCB"],[34,62,"RCB"],[46,90,"RB"],[54,28,"LCM"],[44,48,"DM"],[54,64,"RCM"],[68,6,"LW"],[70,46,"ST"],[66,92,"RW"]],
+    blue:[[92,48,"GK"],[74,60,"LB"],[76,46,"LCB"],[76,32,"RCB"],[74,16,"RB"],[50,42,"SS"],[62,44,"LCM"],[62,30,"RCM"],[60,58,"LM"],[50,24,"ST"],[60,14,"RM"]],
+    steps:[
+      {cap:"Blue's block is compact and it has shifted to the ball. Look at the bottom of the pitch. Blue has nobody there. A compact block can protect only one side at a time. First pass: back, to open the angle.",
+       acts:[["zone",[42,68],[90,99]],["pass","rLB","rLCB"]]},
+      {cap:"Across, fast. {rLCB} passes to {rRCB}. The ball travels faster than eleven players can run.",
+       rep:[["bST",49,30],["bSS",49,46]],
+       acts:[["pass","rLCB","rRCB"],["run","rRB",[56,92]]]},
+      {cap:"{rRCB} passes wide to {rRB}. Blue is sliding across, but they are late. {bLM} still has 20 metres to cover.",
+       rep:[["bST",47,40],["bSS",46,56],["bRM",60,22],["bRCM",62,38],["bLCM",62,52],["bLM",60,66],["bRB",74,22],["bRCB",76,38],["bLCB",76,52],["bLB",74,66]],
+       acts:[["pass","rRCB","rRB"],["run","bLM",[59,80]],["run","rRW",[73,91]]]},
+      {cap:"{rRB} plays forward to {rRW}. He receives with space and can run at {bLB}, who is still arriving. This is the aim of a switch: reach the far side before the block does.",
+       rep:[["bLB",76,76],["bLCB",77,58],["bRCB",77,44],["bRB",75,28],["bLCM",63,58],["bRCM",63,44],["bRM",61,30],["bSS",48,64],["bST",49,53]],
+       acts:[["pass","rRB","rRW"]]},
+      {cap:"Principle: a block that is compact near the ball is empty far from it. Move the ball to the empty side faster than they can slide."}
+    ],
+    ask:"Blue answers by keeping {bLM} wide on the far side all the time. What space do they give up in the middle?" },
+
+  { id:"p2", group:"p", title:"Progression 2: the player between the lines",
+    desc:"Attack. Receive behind their midfield and a defender has to choose. Either choice opens a space.",
+    ball:"rLCB",
+    red:[[12,50,"GK"],[50,14,"LB"],[36,36,"LCB"],[36,64,"RCB"],[50,86,"RB"],[69,28,"LCM"],[46,50,"DM"],[58,62,"RCM"],[78,8,"LW"],[77,50,"ST"],[78,92,"RW"]],
+    blue:[[94,50,"GK"],[80,80,"LB"],[81,58,"LCB"],[81,40,"RCB"],[80,18,"RB"],[50,58,"SS"],[62,58,"LCM"],[62,40,"RCM"],[62,82,"LM"],[50,42,"ST"],[62,16,"RM"]],
+    steps:[
+      {cap:"Blue defends with two lines of four. The space between those two lines is the most dangerous space on the pitch. {rLCM} stands in it, in the left half space, behind Blue's midfield. {rLCB} passes through the gap to him.",
+       acts:[["zone",[64,21],[78,37]],["pass","rLCB","rLCM"]]},
+      {cap:"{rLCM} receives and turns to face goal. Now a defender has to come out to him. {bRB} steps in. That leaves {rLW} free on the outside.",
+       acts:[["press","bRB","rLCM",[75,26]]]},
+      {cap:"{rLCM} passes to the free man, {rLW}. The first pass took you past Blue's midfield. This pass takes you outside their defence.",
+       acts:[["pass","rLCM","rLW"]]},
+      {cap:"{rLW} drives to the byline. {rST} attacks the near post and {rRW} attacks the far post. Blue's back line is running toward its own goal.",
+       rep:[["bRCB",84,34],["bLCB",84,50],["bLB",82,70],["bRCM",70,36],["bLCM",70,54]],
+       acts:[["dribble","rLW",[92,10]],["run","rST",[92,42]],["run","rRW",[90,64]]]},
+      {cap:"Principle: a player between the lines makes a defender choose. If the defender steps out, he leaves a man free. If he stays, your player turns and runs at the defence."}
+    ],
+    ask:"{bRB} does not step in. He stays with {rLW}. What does {rLCM} do with the ball?" },
+
+  { id:"p3", group:"p", title:"Mid block: stay compact, press on the trigger",
+    desc:"Defence. Slide as one unit, close the middle, and jump only when the ball reaches the touchline.",
+    ball:"bRCB",
+    red:[[8,50,"GK"],[28,20,"LB"],[27,40,"LCB"],[27,60,"RCB"],[28,80,"RB"],[54,42,"SS"],[41,40,"LCM"],[41,60,"RCM"],[42,18,"LM"],[54,58,"ST"],[42,82,"RM"]],
+    blue:[[90,50,"GK"],[56,92,"LB"],[66,62,"LCB"],[66,38,"RCB"],[56,8,"RB"],[47,70,"LCM"],[59,50,"DM"],[47,30,"RCM"],[30,94,"LW"],[32,50,"ST"],[30,6,"RW"]],
+    steps:[
+      {cap:"This is a mid block. Your three lines are close together and you start near the halfway line. You do not press the centre backs. {rSS} and {rST} stand in front of {bDM}, so the pass into midfield is closed.",
+       acts:[["zone",[25,34],[56,66]],["mark","rSS","bDM"],["mark","rST","bDM"],["pass","bRCB","bLCB"]]},
+      {cap:"A sideways pass between centre backs is harmless. Your block slides across as one unit. The distances between your players stay the same. Nobody jumps out.",
+       rep:[["rLB",28,27],["rLCB",27,47],["rRCB",27,66],["rRB",28,84],["rLM",42,26],["rLCM",41,47],["rRCM",41,66],["rRM",43,85],["rSS",54,49],["rST",55,65]],
+       acts:[["pass","bLCB","bLB"]]},
+      {cap:"Trigger. The ball goes to the full back next to the touchline. Now you press. {rRM} goes to the ball. {rST} blocks the pass back. {rRCM} and {rRB} close the two forward passes.",
+       acts:[["zone",[26,75],[66,99]],["press","rRM","bLB",[53,89]],["run","rST",[62,72]],["run","rRCM",[44,73]],["run","rRB",[31,90]]]},
+      {cap:"{bLB} has no pass. He forces the ball down the line and {rRB} steps in to win it.",
+       rep:[["rLCM",41,56],["rSS",52,58],["rRCB",27,74],["rLCB",27,56],["rLB",28,38],["rLM",42,36]],
+       acts:[["pass","bLB",[31,90]]]},
+      {cap:"Principle: compact first, press second. In a mid block you decide where Blue may have the ball. You press only when your trigger comes."}
+    ],
+    ask:"The pass to the full back is one trigger. Name two more moments when the whole block should jump." },
+
+  { id:"c1", group:"c", title:"Chance creation 1: overlap and cutback",
+    desc:"Attack. Make 2 v 1 on the wing, reach the byline, and pull the ball back to the penalty spot.",
+    ball:"rLW",
+    red:[[22,50,"GK"],[66,10,"LB"],[46,36,"LCB"],[46,64,"RCB"],[62,88,"RB"],[70,32,"LCM"],[58,50,"DM"],[69,66,"RCM"],[78,9,"LW"],[83,49,"ST"],[79,88,"RW"]],
+    blue:[[96,50,"GK"],[84,80,"LB"],[87,56,"LCB"],[87,42,"RCB"],[84,16,"RB"],[66,46,"SS"],[76,58,"LCM"],[76,40,"RCM"],[75,82,"LM"],[60,55,"ST"],[76,22,"RM"]],
+    steps:[
+      {cap:"Blue sits in a low block: two lines of four in front of their box. There is no space between the lines and no space behind. {rLW} has the ball but faces two defenders, {bRB} and {bRM}. It is 1 v 2. {rLB} runs around the outside. This is the overlap.",
+       acts:[["mark","bRB","rLW"],["mark","bRM","rLW"],["run","rLB",[80,3]]]},
+      {cap:"Now it is 2 v 2, and {bRB} cannot defend both players. He stays with {rLW}. So {rLW} slides the ball down the line and {rLB} runs onto it.",
+       acts:[["through","rLW","rLB",[93,6]]]},
+      {cap:"Blue's defenders run toward their own goal to protect it. Watch the space they leave behind them, around the penalty spot. {rST} runs to the near post and pulls them even deeper. {rLCM} arrives late into the space.",
+       rep:[["bRB",88,11],["bRCB",94,36],["bLCB",95,57],["bLB",90,67],["bRCM",83,34],["bLCM",84,60],["bRM",82,18],["bGK",97,45]],
+       acts:[["zone",[85,42],[91,58]],["run","rST",[95,41]],["run","rLCM",[88,48]]]},
+      {cap:"The cutback. {rLB} pulls the ball back, away from goal, to {rLCM}. The defenders are facing their own goal and cannot turn in time.",
+       acts:[["pass","rLB","rLCM"]]},
+      {cap:"{rLCM} shoots first time from the penalty spot into the far corner. He is facing goal, and the keeper is still guarding the near post.",
+       acts:[["shot","rLCM",[100,53]]]},
+      {cap:"Principle: against a low block, get to the byline. A defence running toward its own goal leaves the space behind it open. The cutback finds that space."}
+    ],
+    ask:"{bRM} tracks the overlap all the way down the line. Who is free now, and where?" },
+
+  { id:"c2", group:"c", title:"Chance creation 2: the wall pass",
+    desc:"Attack. You cannot dribble through two lines. Bounce the ball off your striker and run behind.",
+    ball:"rLCM",
+    red:[[22,50,"GK"],[66,10,"LB"],[46,36,"LCB"],[46,64,"RCB"],[62,88,"RB"],[71,34,"LCM"],[58,48,"DM"],[69,68,"RCM"],[80,8,"LW"],[84,44,"ST"],[79,90,"RW"]],
+    blue:[[96,50,"GK"],[84,80,"LB"],[87,57,"LCB"],[88,45,"RCB"],[84,18,"RB"],[66,53,"SS"],[76,60,"LCM"],[76,45,"RCM"],[75,82,"LM"],[60,59,"ST"],[76,22,"RM"]],
+    steps:[
+      {cap:"Two lines block the centre. {rLCM} cannot dribble through them. But {rST} is standing on the last line with {bRCB} right behind him. {rST} can be used as a wall. The target is the gap behind Blue's midfield.",
+       acts:[["zone",[78,27],[92,40]],["mark","bRCB","rST"]]},
+      {cap:"{rLCM} passes into {rST}'s feet and keeps running, past the midfield line. He does not stop to watch his pass.",
+       acts:[["pass","rLCM","rST"],["run","rLCM",[80,33]]]},
+      {cap:"{rST} plays the ball first time into {rLCM}'s run. The ball bounces off the wall faster than {bRCM} can turn and chase.",
+       acts:[["through","rST","rLCM",[90,36]],["run","bRCM",[82,40]]]},
+      {cap:"{rLCM} is inside the box, behind the defence, facing goal. He shoots.",
+       acts:[["shot","rLCM",[100,45]]]},
+      {cap:"Principle: you cannot run through two lines with the ball. But you can pass through them and run. Pass, move, receive behind."}
+    ],
+    ask:"{bRCB} reads it and steps in front of {rST} to cut out the first pass. What should {rST} do before the ball is played?" },
+
+  { id:"c3", group:"c", title:"Low block: slide, cover, protect the box",
+    desc:"Defence. Give away the wings, keep the centre full, and make them cross into a crowd.",
+    ball:"bDM",
+    red:[[4,50,"GK"],[15,28,"LB"],[13,43,"LCB"],[13,57,"RCB"],[15,72,"RB"],[34,46,"SS"],[24,42,"LCM"],[24,58,"RCM"],[25,24,"LM"],[41,56,"ST"],[25,76,"RM"]],
+    blue:[[80,50,"GK"],[38,88,"LB"],[56,64,"LCB"],[56,36,"RCB"],[37,12,"RB"],[33,68,"LCM"],[44,48,"DM"],[33,32,"RCM"],[21,92,"LW"],[17,50,"ST"],[21,8,"RW"]],
+    steps:[
+      {cap:"Low block. Two lines of four, close together, as wide as your penalty box. You give Blue the wings on purpose. The centre and the space behind you are closed. Blue plays wide.",
+       acts:[["zone",[10,24],[27,76]],["pass","bDM","bRB"]]},
+      {cap:"The ball goes wide. The nearest player, {rLM}, presses it. Everyone else slides toward the ball. {rRM} on the far side tucks in. You leave the far wing free, never the centre.",
+       rep:[["rLB",15,20],["rLCB",13,34],["rRCB",13,47],["rRB",14,60],["rLCM",24,32],["rRCM",24,47],["rRM",25,62],["rSS",35,38],["rST",40,46]],
+       acts:[["press","rLM","bRB",[33,14]],["pass","bRB","bRW"]]},
+      {cap:"Press, cover, balance. {rLB} presses the winger. {rLCB} covers the space behind him. The others keep the box full.",
+       acts:[["press","rLB","bRW",[19,12]],["run","rLCB",[12,25]]]},
+      {cap:"Blue has one option left: a cross. You have three defenders in the box against one striker, and they are all facing the ball. {rRCB} heads it away.",
+       rep:[["rRCB",14,45],["rRB",14,56],["rLCM",21,24],["rRCM",22,42],["rRM",23,56],["rLM",27,13],["rGK",3,46]],
+       acts:[["lob","bRW",[14,45]]]},
+      {cap:"Principle: a low block trades space on the wings for numbers in the box. A cross against a set defence is one of the weakest chances in football."}
+    ],
+    ask:"The winger does not cross. He passes back and Blue switches the ball to the other wing. What must your block do, and what is the danger if it is slow?" },
+
+  { id:"t1", group:"t", title:"Counter-attack: three fast actions",
+    desc:"Attack. You win the ball while Blue is spread out. Out of pressure, set back, in behind.",
+    ball:"rDM",
+    red:[[5,50,"GK"],[18,22,"LB"],[15,40,"LCB"],[15,58,"RCB"],[18,78,"RB"],[28,34,"LCM"],[26,48,"DM"],[28,64,"RCM"],[38,16,"LW"],[46,48,"ST"],[40,82,"RW"]],
+    blue:[[96,50,"GK"],[36,90,"LB"],[60,60,"LCB"],[58,40,"RCB"],[34,8,"RB"],[33,58,"LCM"],[42,56,"DM"],[32,42,"RCM"],[22,86,"LW"],[20,50,"ST"],[22,14,"RW"]],
+    steps:[
+      {cap:"You have just won the ball. Count the Blue players: 8 are in your half and only 2 centre backs are behind the ball. For about five seconds Blue is not organised. First action: a forward pass out of the crowd, to {rST}. The wingers sprint.",
+       acts:[["pass","rDM","rST"],["run","rLW",[60,14]],["run","rRW",[62,84]],["run","rLCM",[39,38]]]},
+      {cap:"{rST} has his back to goal and {bRCB} steps up to him. So he sets the ball back to {rLCM}, who is facing forward.",
+       acts:[["press","bRCB","rST",[51,45]],["pass","rST","rLCM"]]},
+      {cap:"Third action: into the space behind. {bRCB} stepped up, so the space behind him is empty. {rLCM} plays the ball in front of {rLW}, who runs onto it.",
+       acts:[["through","rLCM","rLW",[82,24]],["run","rST",[70,50]],["run","rRW",[80,74]]]},
+      {cap:"{rLW} drives at goal. The last defender, {bLCB}, must come across to him. That leaves {rST} free in the middle.",
+       rep:[["bLCB",80,44],["bRCB",62,46],["bDM",52,52],["bRB",50,12]],
+       acts:[["dribble","rLW",[88,34]],["run","rST",[88,54]],["press","bLCB","rLW",[86,38]]]},
+      {cap:"2 v 1 against the last defender. {rLW} draws him and the keeper, then squares the ball to {rST}.",
+       rep:[["bGK",94,43]],
+       acts:[["pass","rLW","rST"]]},
+      {cap:"{rST} scores into an open goal. Principle: a counter-attack is three fast forward actions before the opponent can reset. Out of pressure, set back, in behind.",
+       acts:[["shot","rST",[100,55]]]}
+    ],
+    ask:"Blue keeps 3 players back, plus a 6 in front of them, whenever they attack. Is the counter still on? What do you do with the ball instead?" },
+
+  { id:"t2", group:"t", title:"Counter-press: win it back in five seconds",
+    desc:"Defence. The moment you lose the ball is the best moment to win it. Close the ball and the short passes.",
+    ball:"bRCM",
+    red:[[22,50,"GK"],[64,20,"LB"],[48,36,"LCB"],[48,62,"RCB"],[57,64,"RB"],[65,40,"LCM"],[58,46,"DM"],[70,62,"RCM"],[80,12,"LW"],[84,47,"ST"],[80,86,"RW"]],
+    blue:[[96,50,"GK"],[86,78,"LB"],[88,56,"LCB"],[88,40,"RCB"],[86,18,"RB"],[67,52,"SS"],[76,56,"LCM"],[72,36,"RCM"],[78,80,"LM"],[57,54,"ST"],[78,24,"RM"]],
+    steps:[
+      {cap:"You have just lost the ball to {bRCM}. Before you react, read the picture. Four of your players are close to the ball. {bRCM} is facing his own goal and has not looked up yet. This is the best moment to win it back.",
+       acts:[["zone",[58,18],[82,50]]]},
+      {cap:"Counter-press. {rLCM} attacks the ball at once. He does not have to win it. He has to stop the forward pass. {rLB}, {rST} and {rDM} close the three short passes.",
+       acts:[["press","rLCM","bRCM",[68,38]],["run","rLB",[74,25]],["run","rST",[81,39]],["run","rDM",[61,46]]]},
+      {cap:"Every short pass is closed. {bRCM} forces a pass toward {bSS}. {rDM} is already there and steps in front.",
+       acts:[["pass","bRCM",[61,46]]]},
+      {cap:"You have the ball again, 35 metres from goal, and Blue has just started to run forward. Principle: the counter-press is decided before you lose the ball. It works only if your players are close to the ball and close to each other."}
+    ],
+    ask:"Your five attackers are all on the last line, far apart, when you lose the ball. Can you counter-press? What must the team do instead?" },
+];
+
+function loadLesson(id){
+  const L = LESSONS.find(l => l.id === id);
+  if (!L) return;
+  stopUserPlay();
+  closePop(); closeInspector();
+  SHAPES.length = 0;
+  clearStory();
+  selIdx = null; hlId = null;
+  try { clearAI(); } catch (e) {}
+  userPhase = 1;
+
+  const ref = {};
+  for (const team of ["red", "blue"]){
+    const rows = L[team];
+    const hasSS = rows.some(r => r[2] === "SS");
+    const keepPeople = !!sq[team].value;                   // a loaded squad keeps its names and shirts
+    rows.forEach(([x, y, label], i) => {
+      const p = players.get(`${team}-${i+1}`);
+      p.x = x; p.y = y; p.label = label;
+      if (!keepPeople) p.n = label === "LCM" && hasSS ? 6 : (L_NUM[label] || i + 1);
+      p.el.style.transitionDelay = "0ms";
+      render(p);
+      ref[team[0] + label] = p;
+    });
+    sel[team].value = "custom";
+    refreshChip(team);
+  }
+  const who = p => p.name ? shortName(p) : (p.team === "red" ? "Red " : "Blue ") + p.n;
+  const fill = t => String(t || "").replace(/\{([rb][A-Z]+)\}/g, (m, r) => ref[r] ? who(ref[r]) : m);
+  const keyOf = p => ukey(p.team, idName(p));
+  giveBall(ref[L.ball] ? ref[L.ball].id : null);
+
+  const pos = {};                                          // where everyone stands as each step opens
+  for (const p of Object.values(ref)) pos[p.id] = {x:p.x, y:p.y};
+  const at = v => typeof v === "string" ? {...pos[ref[v].id]} : {x:v[0], y:v[1]};
+  const add = (type, a, b, ph, p, extra) => SHAPES.push(Object.assign({
+    id:"s" + (++shapeSeq), type, pts:[a, b], n:null, phase:ph,
+    ink: "team",
+    team: p ? p.team : null}, extra || {}));
+
+  L.steps.forEach((st, i) => {
+    const ph = i + 1;
+    for (const [r, x, y] of (st.rep || [])){
+      const p = ref[r];
+      if (!p) continue;
+      if (ph > 1) REPOS.push({seq:++shapeSeq, phase:ph, key:keyOf(p), x, y});
+      pos[p.id] = {x, y};
+    }
+    if (st.cap) CAPTIONS[ph] = fill(st.cap);
+    const moved = [];
+    for (const a of (st.acts || [])){
+      const type = a[0];
+      if (type === "zone"){ add("zone", at(a[1]), at(a[2]), ph, null); continue; }
+      const p = ref[a[1]];
+      if (!p) continue;
+      const from = at(a[1]);
+      if (type === "through" || type === "lobthrough"){
+        const runner = ref[a[2]], spot = at(a[3]);
+        add(type === "through" ? "pass" : "lob", from, spot, ph, p);
+        if (runner){
+          add("run", at(a[2]), {...spot}, ph, runner, {moverKey:keyOf(runner)});
+          moved.push([runner.id, spot]);
+        }
+      } else if (type === "mark"){
+        add("link", from, at(a[2]), ph, p);
+      } else if (type === "press"){
+        const to = a[3] ? at(a[3]) : pressStop(from, at(a[2]));
+        add("press", from, to, ph, p, {moverKey:keyOf(p)});
+        moved.push([p.id, to]);
+      } else if (type === "run" || type === "dribble"){
+        const to = at(a[2]);
+        add(type, from, to, ph, p, {moverKey:keyOf(p)});
+        moved.push([p.id, to]);
+      } else if (type === "pass" || type === "lob" || type === "shot"){
+        add(type, from, at(a[2]), ph, p);
+      }
+    }
+    for (const [pid, to] of moved) pos[pid] = {x:to.x, y:to.y};   // moves land as the next step opens
+  });
+
+  LESSON = {id:L.id, title:L.title, ask:fill(L.ask), last:L.steps.length};
+  if (current) refreshInspector();
+  renumber();
+  $("lessonModal").hidden = true;
+  setUserPhase(1, false);
+  setTool("none");
+  try { $("lessonBar").scrollIntoView({block:"nearest", behavior:"smooth"}); } catch (e) {}
+}
+
+function renderLessons(){
+  const list = $("lessonList");
+  list.innerHTML = "";
+  let n = 0;
+  for (const [g, name] of LESSON_GROUPS){
+    const h = document.createElement("li");
+    h.className = "scen-grp";
+    h.textContent = name;
+    list.appendChild(h);
+    for (const L of LESSONS.filter(l => l.group === g)){
+      const li = document.createElement("li");
+      const row = document.createElement("div");
+      row.className = "scen-row lesson-row";
+      row.innerHTML = `<span class="num"></span><span class="txt"><span class="nm3"></span><span class="ds"></span></span>`;
+      row.querySelector(".num").textContent = ++n;
+      row.querySelector(".nm3").textContent = L.title;
+      row.querySelector(".ds").textContent = L.desc;
+      const go = document.createElement("button");
+      go.type = "button";
+      go.className = "lesson-go";
+      go.textContent = LESSON && LESSON.id === L.id ? "RELOAD" : "LOAD";
+      go.addEventListener("click", () => loadLesson(L.id));
+      row.appendChild(go);
+      li.appendChild(row);
+      list.appendChild(li);
+    }
+  }
+}
+
+function renderLessonBar(){
+  const bar = $("lessonBar");
+  if (!bar) return;
+  const show = !!LESSON || SHAPES.length > 0 || REPOS.length > 0 || capMax() > 0 || userPhase > 1;
+  bar.hidden = !show;
+  if (!show) return;
+  const end = Math.max(storyEnd(), userPhase);
+  bar.classList.toggle("is-lesson", !!LESSON);
+  $("lbTag").textContent = LESSON ? "LESSON" : "NOTES";
+  $("lbTitle").textContent = LESSON ? LESSON.title : "Your sequence";
+  $("lbStep").textContent = (LESSON ? "STEP " : "PHASE ") + userPhase + " OF " + end;
+  $("lbPrev").disabled = userPhase <= 1;
+  $("lbNext").disabled = LESSON ? userPhase >= end : userPhase >= MAX_USER_PHASE;
+  $("lbClose").hidden = !LESSON;
+  const ta = $("lbCap");
+  if (document.activeElement !== ta) ta.value = CAPTIONS[userPhase] || "";
+  const fit = () => { ta.style.height = "auto"; ta.style.height = (ta.scrollHeight + 2) + "px"; };
+  fit();
+  requestAnimationFrame(fit);
+  const showAsk = !!(LESSON && LESSON.ask && userPhase >= LESSON.last);
+  $("lbAsk").hidden = !showAsk;
+  $("lbAsk").textContent = showAsk ? "Your turn: " + LESSON.ask : "";
+  $("lbLegend").hidden = !LESSON;
+  $("lgRed").style.background = TEAM_INK.red;
+  $("lgBlue").style.background = TEAM_INK.blue;
+}
+
+$("lessonBtn").addEventListener("click", () => { renderLessons(); $("lessonModal").hidden = false; });
+$("lessonClose").addEventListener("click", () => { $("lessonModal").hidden = true; });
+$("lessonModal").addEventListener("pointerdown", e => { if (e.target === $("lessonModal")) $("lessonModal").hidden = true; });
+$("lbPrev").addEventListener("click", () => { stopUserPlay(); setUserPhase(userPhase - 1); });
+$("lbNext").addEventListener("click", () => {
+  stopUserPlay();
+  if (LESSON) setUserPhase(Math.min(userPhase + 1, storyEnd()));
+  else $("phaseNext").click();
+});
+$("lbPlay").addEventListener("click", () => $("userPlay").click());
+$("lbClose").addEventListener("click", () => $("clearBtn").click());
+$("lbCap").addEventListener("input", e => {
+  const v = e.target.value;
+  if (v.trim()) CAPTIONS[userPhase] = v; else delete CAPTIONS[userPhase];
+  e.target.style.height = "auto";
+  e.target.style.height = (e.target.scrollHeight + 2) + "px";
+});
+window.addEventListener("resize", () => { try { renderLessonBar(); } catch (e) {} });
+
 /* ── render engine: AI overlay, zones, heatmaps, charts ─────
    The analyst draws on its OWN layer. User Undo/Clear never touch it; a new
    question replaces it; Keep converts it into ordinary editable drawings.   */
@@ -3161,14 +3906,14 @@ const seqLetter = n => {
    Where is everyone at the START of phase q?  Board positions, plus every
    movement executed in earlier phases, plus any analyst repositions that
    kick in at q (defenders reacting to what just happened).              */
-const MOVER_TYPES = new Set(["run", "dribble"]);
+const MOVER_TYPES = new Set(["run", "dribble", "press"]);
 const gkey = (team, name) => (team || "?") + "|" + (name || "?");
 
 function projectPositions(board, phase){
   const pos = new Map();                                   // key → {x,y,team,name,n}
   for (const team of ["red", "blue"])
     for (const p of (board.teams?.[team]?.players || []))
-      pos.set(gkey(team, p.name || p.role), {x:p.x, y:p.y, team, name:p.name || p.role, n:p.n != null ? p.n : p.number});
+      pos.set(gkey(team, idName(p)), {x:p.x, y:p.y, team, name:idName(p), n:p.n != null ? p.n : p.number});
   for (let q = 2; q <= phase; q++){
     for (const it of AI.items){                            // movements executed in phase q-1
       if (it.kind !== "shape" || it.phase !== q - 1) continue;
@@ -3202,7 +3947,7 @@ function clearAI(question){
 function resolveRef(ref, board){
   if (typeof ref === "string"){
     const p = Sampler.find(board, ref);
-    return p ? {x:p.x, y:p.y, name:p.name || p.role, team:p.team} : null;
+    return p ? {x:p.x, y:p.y, name:idName(p), team:p.team} : null;
   }
   if (ref && Number.isFinite(+ref.x) && Number.isFinite(+ref.y)){
     return {x:Math.max(0, Math.min(100, +ref.x)), y:Math.max(0, Math.min(100, +ref.y))};
@@ -3292,7 +4037,7 @@ function renderAI(ghostFrom){
   const ghostG = el("g", {class:"ai-ghosts"});
   const ghostEls = new Map();
   for (const [key, g] of nowPos){
-    const live = board.teams?.[g.team]?.players?.find(p => (p.name || p.role) === g.name);
+    const live = board.teams?.[g.team]?.players?.find(p => idName(p) === g.name);
     if (!live || (Math.abs(live.x - g.x) < 1 && Math.abs(live.y - g.y) < 1)) continue;
     const v = toView(g);
     const grp = replicaMagnet(g, key);
@@ -3354,6 +4099,7 @@ function renderAI(ghostFrom){
       if (["run","pass","lob","dribble","shot"].includes(type))
         g.appendChild(arrowHead(type === "lob" ? [lobArc(v).ctrl, lobArc(v).b] : v, type === "shot" ? 28 : 21, it.ink));
       if (type === "hold") g.appendChild(endBar(v, 15, it.ink, 5.5));
+      if (type === "press") g.appendChild(pressMarks(v, it.ink, 5.5));
       if (it.seq){
         const ring = it.seqTeam === "red" ? "#d63a2f" : it.seqTeam === "blue" ? "#2a5bd0" : "#16181b";
         g.appendChild(el("circle", {cx:v[0].x, cy:v[0].y, r:18, fill:"#f2c21f", stroke:ring, "stroke-width":3.5}));
@@ -3454,22 +4200,45 @@ $("phaseNext").addEventListener("click", () => {
 $("phasePrev").addEventListener("click", () => setUserPhase(userPhase - 1));
 
 let userPlayTimer = null;
+function setPlayLabel(on){
+  $("userPlay").innerHTML = on ? '&#9208;<span class="rl-txt"> STOP</span>' : '&#9654;<span class="rl-txt"> PLAY</span>';
+  const lb = $("lbPlay");
+  if (lb) lb.innerHTML = on ? "&#9208; Stop" : "&#9654; Play";
+}
+function stopUserPlay(){
+  if (userPlayTimer){ clearTimeout(userPlayTimer); userPlayTimer = null; }
+  setPlayLabel(false);
+}
+/* every step stays on screen for the same time; set it with the Step time control under the pitch */
+let stepSecs = 4;
+try { const v = +localStorage.getItem("ftb.stepSecs"); if (v >= 1 && v <= 30) stepSecs = v; } catch (e) {}
+function setStepSecs(v){
+  v = Math.max(1, Math.min(30, Math.round(+v) || 4));
+  stepSecs = v;
+  const inp = $("lbTime");
+  if (inp) inp.value = v;
+  try { localStorage.setItem("ftb.stepSecs", String(v)); } catch (e) {}
+}
+const readTime = () => stepSecs * 1000;
+setStepSecs(stepSecs);
+$("lbTime").addEventListener("change", e => setStepSecs(e.target.value));
+$("lbTimeDown").addEventListener("click", () => setStepSecs(stepSecs - 1));
+$("lbTimeUp").addEventListener("click", () => setStepSecs(stepSecs + 1));
 $("userPlay").addEventListener("click", () => {
-  if (userPlayTimer){ clearTimeout(userPlayTimer); userPlayTimer = null; $("userPlay").innerHTML = "&#9654; PLAY"; return; }
-  const max = Math.min(userMaxPhase() + 1, MAX_USER_PHASE);   // one past the last drawn phase, so its moves execute too
-  if (!SHAPES.length){ say("Draw a picture, press NEXT PHASE, draw the next one — then play it"); return; }
-  $("userPlay").innerHTML = "&#9208; STOP";
+  if (userPlayTimer){ stopUserPlay(); return; }
+  const max = storyEnd();
+  if (!SHAPES.length && !REPOS.length){ say("Draw a picture, press NEXT PHASE, draw the next one — then play it"); return; }
+  setPlayLabel(true);
   const tick = () => {
     if (userPhase < max){
       setUserPhase(userPhase + 1);
-      userPlayTimer = setTimeout(tick, 1600);
+      userPlayTimer = setTimeout(tick, readTime());
     } else {
-      userPlayTimer = null;
-      $("userPlay").innerHTML = "&#9654; PLAY";
+      stopUserPlay();
     }
   };
   if (userPhase >= max) setUserPhase(1, false);
-  userPlayTimer = setTimeout(tick, 700);
+  userPlayTimer = setTimeout(tick, readTime());
 });
 
 $("aiPrev").addEventListener("click", () => setPhase(AI.phase - 1));
@@ -3495,6 +4264,9 @@ $("aiKeep").addEventListener("click", () => {
     }
     kept++;
   }
+  for (const r of (AI.repos || []))                        // defenders' reactions travel with the kept plan
+    REPOS.push({seq:++shapeSeq, phase:Math.max(2, Math.min(MAX_USER_PHASE, r.phase)), key:r.key, x:r.to.x, y:r.to.y});
+  AI.repos.length = 0;
   AI.items.length = 0;
   renderAI();
   renumber();
@@ -3967,12 +4739,14 @@ $("resetBtn").addEventListener("click", () => {
   }
   BALL.x = 50; BALL.y = 50;
   giveBall(null);
+  stopUserPlay();
   SHAPES.length = 0;                                       // a clean slate: drawings, phases,
+  clearStory();                                            // notes, lesson,
   selIdx = null; hlId = null;                              // and any analyst overlay
   setUserPhase(1, false);
   clearAI();
   renumber(); renderShapes();
-  say("Board reset — Real Madrid v Barcelona, default positions");
+  say("Board reset: default positions, no squads");
 });
 
 /* ============================================================================
@@ -4239,6 +5013,7 @@ $("resetBtn").addEventListener("click", () => {
     if (!list.length) return null;
     const words = {run:"run off the ball", pass:"ground pass", lob:"lofted pass in the air",
                    dribble:"dribble with the ball", shot:"shot", hold:"move and hold",
+                   press:"press (closing down an opponent)",
                    link:"marking job / passing lane", zone:"shaded zone", line:"defensive line marker"};
     const who = pt => {
       const near = allPlayers(board).map(p => ({p, d: dist(p, pt)})).sort((a,b) => a.d - b.d)[0];
@@ -4657,10 +5432,10 @@ const AGENT_TOOLS = [
    }},
 
   {name:"draw_actions",
-   description:"Draw coaching notation on the board's suggestion overlay, in PHASES. A tactical plan almost always has more than one moment, so DEFAULT to 2-3 phases for any attack/press/build-up plan: phase 1 is the first picture; actions with phase:2 show what happens NEXT — players who ran/dribbled in phase 1 appear moved to their new spots, the ball travels with the pass chain, and the board animates the transition. Only use a single phase for a genuinely one-moment idea (a single switch, one marking assignment). Use repositions to shift reacting players (e.g. defenders sliding across) at the start of a later phase. All arrows render purple automatically. HARD RULE: the ball moves ONCE per phase — one pass/lob/dribble/shot per phase, so 'receive then play' is always two phases (pass in phase 1, the receiver's dribble/pass/shot in phase 2). Off-ball runs and marks can share any phase freely. Use player NAMES for endpoints wherever possible; {x,y} (0-100) only for open space. Types: run (off-ball), pass, lob (aerial), dribble, shot, mark (defensive assignment, dotted). To show a player staying put, simply don't move him in the next phase. Max 8 actions per phase, up to 6 phases — fewer, clearer arrows teach better.",
+   description:"Draw coaching notation on the board's suggestion overlay, in PHASES. A tactical plan almost always has more than one moment, so DEFAULT to 2-3 phases for any attack/press/build-up plan: phase 1 is the first picture; actions with phase:2 show what happens NEXT — players who ran/dribbled in phase 1 appear moved to their new spots, the ball travels with the pass chain, and the board animates the transition. Only use a single phase for a genuinely one-moment idea (a single switch, one marking assignment). Use repositions to shift reacting players (e.g. defenders sliding across) at the start of a later phase. All arrows render purple automatically. HARD RULE: the ball moves ONCE per phase — one pass/lob/dribble/shot per phase, so 'receive then play' is always two phases (pass in phase 1, the receiver's dribble/pass/shot in phase 2). Off-ball runs and marks can share any phase freely. Use player NAMES for endpoints wherever possible; {x,y} (0-100) only for open space. Types: run (off-ball), pass, lob (aerial), dribble, shot, mark (defensive assignment, dotted), press (a player closes down an OPPONENT: from = the presser, to = the opposing player; drawn as chevrons ending in a bar, and the presser stands in front of his man in the next phase). To show a player staying put, simply don't move him in the next phase. Max 8 actions per phase, up to 6 phases — fewer, clearer arrows teach better.",
    input_schema:{type:"object", properties:{
      actions:{type:"array", items:{type:"object", properties:{
-       type:{type:"string", enum:["run","pass","lob","dribble","shot","mark"]},
+       type:{type:"string", enum:["run","pass","lob","dribble","shot","mark","press"]},
        from:{description:"Player name or {x,y}"},
        to:{description:"Player name or {x,y}"},
        phase:{type:"integer", description:"Which phase of the move this belongs to (1, 2, 3). Default 1."},
@@ -4682,8 +5457,8 @@ const AGENT_TOOLS = [
        if (it.kind === "shape" && BALL_ACTIONS.has(it.actType))
          ballIn[it.phase || 1] = (ballIn[it.phase || 1] || 0) + 1;
      for (const act of list){
-       if (!["run","pass","lob","dribble","shot","mark"].includes(act.type))
-         return 'Unknown action type "' + act.type + '" — use run, pass, lob, dribble, shot or mark.';
+       if (!["run","pass","lob","dribble","shot","mark","press"].includes(act.type))
+         return 'Unknown action type "' + act.type + '" — use run, pass, lob, dribble, shot, mark or press.';
        const ph = clampPh(act.phase);
        incoming[ph] = (incoming[ph] || 0) + 1;
        if ((AI.perPhase[ph] || 0) + incoming[ph] > 8)
@@ -4702,6 +5477,12 @@ const AGENT_TOOLS = [
                 " — use an exact player name from the board, or {x,y} with 0-100.";
        if (Math.hypot(A.x - B.x, A.y - B.y) < 3)
          return "from and to are on top of each other for that " + act.type + ".";
+       if (act.type === "press"){                          // presser → OPPONENT, stopping just short of him
+         if (!A.team || !B.team || A.team === B.team)
+           return "A press goes from a player to an OPPOSING player — use two player names on different teams.";
+         const stop = pressStop(A, B);
+         B.x = stop.x; B.y = stop.y;
+       }
        if (act.type === "shot"){
          let team = A.team;
          if (!team){                                       // open-space shot: nearest PROJECTED man owns it
@@ -4740,7 +5521,7 @@ const AGENT_TOOLS = [
        if (!r.to || !Number.isFinite(+r.to.x) || !Number.isFinite(+r.to.y))
          return "reposition for " + r.player + " needs to:{x,y} with 0-100.";
        const phase = Math.max(2, Math.min(6, Math.floor(+r.phase) || 2));
-       AI.repos.push({key:gkey(p.team, p.name || p.role), to:{x:+r.to.x, y:+r.to.y}, phase});
+       AI.repos.push({key:gkey(p.team, idName(p)), to:{x:+r.to.x, y:+r.to.y}, phase});
        AI.maxPhase = Math.max(AI.maxPhase, phase);
        done.push("[ph" + phase + "] " + (p.name || p.role) + " repositions to x" + Math.round(r.to.x) + ",y" + Math.round(r.to.y));
      }
@@ -5004,10 +5785,10 @@ function localRenders(q, board){
 }
 
 const STARTERS = [
-  "How do we stop Mbappé?",
+  "How do we break their press?",
   "Where is the space?",
   "Show a pitch-control heatmap",
-  "Compare Mbappé and Yamal on a radar"
+  "Which team has the better shape?"
 ];
 function showChips(list){
   const box = $("chatChips");
@@ -5139,6 +5920,7 @@ function boardJSON(){
       dribble:"wavy arrow — carrying the ball",
       shot:"double-line arrow — strike at goal",
       hold:"arrow with end bar — move here and hold",
+      press:"line of chevrons ending in a bar — a player closing down an opponent",
       link:"dotted line — marking job or passing lane",
       zone:"shaded rectangle — space to attack, press or protect",
       line:"barred line — defensive height or offside line"
@@ -5148,8 +5930,12 @@ function boardJSON(){
     ball: {x:r1(BALL.x), y:r1(BALL.y), owner:BALL.owner, inPossession:BALL.owner !== null},
     drawings: SHAPES.map(sh => ({
       id:sh.id, type:sh.type, sequence:sh.n, ink:sh.ink, phase:shPhase(sh), team:sh.team || null,
+      mover:sh.moverKey || null,
       points: sh.pts.map(pt => ({x:r1(pt.x), y:r1(pt.y)}))
     })),
+    repositions: REPOS.map(r => ({phase:r.phase, player:r.key, x:r1(r.x), y:r1(r.y)})),
+    captions: {...CAPTIONS},
+    lesson: LESSON ? {...LESSON} : null,
     customFormations: CUSTOMS,
     customScenarios: MY_SCENARIOS
   };
@@ -5264,16 +6050,56 @@ function importData(d){
         ? sh.points.filter(pt => Number.isFinite(+pt?.x) && Number.isFinite(+pt?.y))
                    .map(pt => ({x:+pt.x, y:+pt.y}))
         : [];
-      const known = ["run","pass","lob","dribble","shot","hold","link","zone","line"].includes(sh?.type);
+      const known = ["run","pass","lob","dribble","shot","hold","press","link","zone","line"].includes(sh?.type);
       if (!known || pts.length < 2) continue;
       SHAPES.push({id:"s" + (++shapeSeq), type:sh.type, pts,
                    phase:Math.max(1, Math.min(MAX_USER_PHASE, Math.floor(+sh.phase) || 1)),
                    team: sh.team === "red" || sh.team === "blue" ? sh.team : null,
-                   ink: /^#[0-9a-f]{6}$/i.test(sh.ink || "") ? sh.ink : "#7a2fd0", n:null});
+                   moverKey: typeof sh.mover === "string" ? sh.mover : null,
+                   ink: sh.ink === "team" || /^#[0-9a-f]{6}$/i.test(sh.ink || "") ? sh.ink : "#7a2fd0", n:null});
     }
     selIdx = null;
-    renumber(); renderShapes();
   }
+  stopUserPlay();
+  clearStory();                                            // notes and silent repositions travel too
+  if (Array.isArray(d.repositions)){
+    for (const r of d.repositions){
+      if (typeof r?.player !== "string" || !Number.isFinite(+r.x) || !Number.isFinite(+r.y)) continue;
+      REPOS.push({seq:++shapeSeq, phase:Math.max(2, Math.min(MAX_USER_PHASE, Math.floor(+r.phase) || 2)),
+                  key:r.player, x:+r.x, y:+r.y});
+    }
+  }
+  if (d.captions && typeof d.captions === "object"){
+    for (const [k, v] of Object.entries(d.captions)){
+      const q = Math.floor(+k);
+      if (q >= 1 && q <= MAX_USER_PHASE && typeof v === "string" && v.trim()) CAPTIONS[q] = v.slice(0, 600);
+    }
+  }
+  if (d.lesson && typeof d.lesson === "object" && typeof d.lesson.title === "string"){
+    LESSON = {id:String(d.lesson.id || ""), title:d.lesson.title.slice(0, 80),
+              ask:typeof d.lesson.ask === "string" ? d.lesson.ask.slice(0, 300) : "",
+              last:Math.max(1, Math.min(MAX_USER_PHASE, Math.floor(+d.lesson.last) || 1))};
+  }
+  if (Array.isArray(d.drawings)){
+    /* older files carry no mover: re-anchor each run/dribble to the player standing at its
+       start, phase by phase, so imported sequences still move the players when played */
+    const top = userMaxPhase();
+    for (let q = 1; q <= top; q++){
+      const pos = projectUserPositions(q);
+      for (const sh of SHAPES){
+        if (shPhase(sh) !== q || !U_MOVERS.has(sh.type)) continue;
+        if (sh.moverKey && pos.has(sh.moverKey)) continue;
+        let best = 8, hit = null;
+        for (const [key, g] of pos){
+          const dd = Math.hypot(g.x - sh.pts[0].x, g.y - sh.pts[0].y);
+          if (dd < best){ best = dd; hit = key; }
+        }
+        sh.moverKey = hit;
+      }
+    }
+    renumber();
+  }
+  setUserPhase(1, false);
   refreshInspector();
   say("Board imported");
 }
@@ -5290,9 +6116,13 @@ rebuildSelects();
 applyFormation("red",  lastStock.red,  false);
 applyFormation("blue", lastStock.blue, false);
 
-// open on the default match-up rather than blank numbered dots
-sq.red.value  = DEFAULT_SQUAD.red;  loadSquad("red",  DEFAULT_SQUAD.red,  true);
-sq.blue.value = DEFAULT_SQUAD.blue; loadSquad("blue", DEFAULT_SQUAD.blue, true);
+// open on the default shape with no squad loaded: pick a squad from the menu to add names
+for (const t of ["red","blue"]){
+  sel[t].value = DEFAULT_SHAPE[t];
+  lastStock[t] = DEFAULT_SHAPE[t];
+  sq[t].value = DEFAULT_SQUAD[t];
+  loadSquad(t, DEFAULT_SQUAD[t], true);
+}
 
 refreshChip("red"); refreshChip("blue");
 renderBall();
@@ -5328,7 +6158,7 @@ renderBall();
   setTimeout(sizeChat, 50);
   bar.addEventListener('click', function(){ setTimeout(sizeChat, 50); });
   var up = document.getElementById('userPlay');
-  if (up) up.innerHTML = '&#9654; PLAY';
+  if (up) up.innerHTML = '&#9654;<span class="rl-txt"> PLAY</span>';
   // import/export side by side, both with an icon
   var impB = document.getElementById('importBtn'), rstB = document.getElementById('resetBtn');
   if (impB && rstB) impB.parentNode.insertBefore(rstB, impB);
@@ -5359,10 +6189,55 @@ renderBall();
   if (dotB) swatchMenu(dotB, teamCols, function(c){ rootStyle.setProperty('--blue', c); });
   var turfs = [['#3e7c44','#366f3c'], ['#2f6f63','#29604f'], ['#23272e','#1d2127'], ['#3d4f8a','#354577']];
   var chip = document.createElement('span');
-  chip.className = 'field-chip'; chip.innerHTML = '<i></i>FIELD';
+  chip.className = 'field-chip'; chip.title = 'Pitch colour'; chip.innerHTML = '<i></i><span class="rl-txt">FIELD</span>';
   var sp = rail.querySelector('.spacer');
   if (sp) rail.insertBefore(chip, sp);
   swatchMenu(chip, turfs, function(c){ rootStyle.setProperty('--turf1', c[0]); rootStyle.setProperty('--turf2', c[1]); });
+  // lock the rail into two fixed rows: teams, field, phases and Show on top; the action buttons below
+  (function lockRail(){
+    if (!rail) return;
+    var mk = function(cls){ var d = document.createElement('div'); d.className = 'rail-row ' + cls; return d; };
+    var r1 = mk('rail-top'), r2 = mk('rail-actions');
+    var put = function(row, node){ if (node) row.appendChild(node); };
+    put(r1, document.getElementById('teamRed'));
+    put(r1, document.getElementById('teamBlue'));
+    put(r1, chip.closest('.clr-wrap') || chip);
+    put(r1, rail.querySelector('.spacer'));
+    put(r1, rail.querySelector('.phase-seg'));
+    put(r1, rail.querySelector('.show-wrap'));
+    ['scenBtn', 'lessonBtn', 'resetBtn', 'importBtn', 'exportBtn'].forEach(function(id){ put(r2, document.getElementById(id)); });
+    rail.insertBefore(r2, rail.firstChild);
+    rail.insertBefore(r1, r2);
+    /* Keep every label it can: fold the least important ones into icons, one level at a time,
+       only while row 1 would overflow. Re-fits on resize and whenever a team block changes. */
+    var fitting = false;
+    function fitRail(){
+      if (fitting || !r1.offsetParent) return;
+      fitting = true;
+      var L;
+      for (L = 0; L <= 4; L++){
+        for (var k = 1; k <= 4; k++) rail.classList.toggle('fold' + k, k <= L);
+        rail.classList.add('measuring');
+        var fits = r1.scrollWidth <= r1.clientWidth + 1;
+        rail.classList.remove('measuring');
+        if (fits) break;
+      }
+      fitting = false;
+    }
+    window.fitRail = fitRail;
+    if (window.ResizeObserver) new ResizeObserver(function(){ fitRail(); }).observe(rail);
+    if (window.MutationObserver){
+      var mo = new MutationObserver(function(){ requestAnimationFrame(fitRail); });
+      ['teamRed', 'teamBlue'].forEach(function(id){
+        var t = document.getElementById(id);
+        if (t) mo.observe(t, {attributes:true, attributeFilter:['class'], subtree:true, childList:true, characterData:true});
+      });
+    }
+    r1.addEventListener('change', function(){ requestAnimationFrame(fitRail); });
+    window.addEventListener('resize', fitRail);
+    bar.addEventListener('click', function(){ setTimeout(fitRail, 30); });
+    setTimeout(fitRail, 0);
+  })();
   // ── extra tab pages ──
   var pages = {
     squadPage:'<h2>Squads</h2><p class="sub">Click a player to edit his name, ratings, face — or make a substitution.</p><div class="pg-cols" id="sqCols"></div>',

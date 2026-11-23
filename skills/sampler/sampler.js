@@ -262,6 +262,7 @@
     if (!list.length) return null;
     const words = {run:"run off the ball", pass:"ground pass", lob:"lofted pass in the air",
                    dribble:"dribble with the ball", shot:"shot", hold:"move and hold",
+                   press:"press (closing down an opponent)",
                    link:"marking job / passing lane", zone:"shaded zone", line:"defensive line marker"};
     const who = pt => {
       const near = allPlayers(board).map(p => ({p, d: dist(p, pt)})).sort((a,b) => a.d - b.d)[0];

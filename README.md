@@ -9,14 +9,14 @@ An interactive football tactics board modelled on a physical magnetic whiteboard
 ## The board
 
 - Drag-and-drop pitch with 22 player magnets and a draggable ball
-- Preset squads (**Real Madrid**, **Barcelona**) with ratings across nine attributes, eight formations per team, substitutions from the bench
+- Opens with **no squad** on either team (plain numbered magnets). Preset squads (**Real Madrid**, **Barcelona**) can be loaded from the squad menu, with ratings across nine attributes, eight formations per team, substitutions from the bench
 - Toggle **Number / Name / Face** display per magnet — photos supported
 - The ball can be picked up and assigned to any player at any time, in any mode
-- **Reset** returns to the default match-up (Real Madrid 4-3-3 v Barcelona 4-3-3) at kickoff positions
+- **Reset** returns to the default 4-3-3 v 4-3-3 at kickoff positions with no squads loaded
 
 ## Drawing tactics
 
-Tools: **RUN · PASS · LOB · THROUGH · LOB THRU · DRIBBLE · SHOT · MARK · ZONE**, with a 12-colour ink dropdown (purple by default), freehand curve toggle, and per-team sequence badges.
+Tools: **RUN · PASS · LOB · THROUGH · LOB THRU · DRIBBLE · SHOT · MARK · PRESS · ZONE**, with a colour dropdown. By default each team draws in its own colour (Red team yellow, Blue team white); both colours can be changed there, or you can pick one colour for everything. Every line is drawn straight from start to end, and each team has its own sequence badges.
 
 The board enforces real football grammar:
 
@@ -28,6 +28,7 @@ The board enforces real football grammar:
 | One ball action per phase | Receive-then-play is always two phases |
 | Off-ball | Runs must start from a player; the ball carrier dribbles, he doesn't "run" |
 | Marking | A mark must pair a player with an **opposite-team** player |
+| Pressing | A **PRESS** starts on a player without the ball and ends on an **opposite-team** player. It is drawn as a line of chevrons ending in a bar, and the presser stands in front of his man in the next phase |
 | Zones | Auto-numbered Z1, Z2… with their own id series |
 
 Click any drawing to edit it directly — drag its ends or body, press **Delete** to remove. No separate edit/erase tools needed.
@@ -40,6 +41,8 @@ A tactic isn't one frozen picture. Draw the first moment, press **NEXT PHASE**, 
 - The ball follows passes automatically, settling at the receiver's feet
 - Step back and forth, or press **play** to animate the whole move
 - Earlier phases linger faintly as a trail
+- **Silent repositions:** in phase 2 or later, drag a player to record where he stands as that phase opens. No arrow is drawn, so a whole block can slide across without clutter
+- **Phase notes:** a caption bar under the pitch holds one note per phase. Notes and repositions export and import with the board
 
 ## Play-by-play
 
@@ -49,6 +52,21 @@ Every player action is narrated under the board, split by team side:
 > *2. Raphinha (11) runs onto it.*
 
 Click a sentence to highlight its arrow on the board (jumping to the right phase); click an arrow to highlight its sentence.
+
+## Lessons
+
+The **Lessons** button opens eleven built-in teaching sequences. Each lesson sets both teams, then plays a full sequence step by step with a caption for every step and a question at the end. You are always Red. Blue is the opponent. Arrows follow the team colours set in the colour dropdown.
+
+When you press **Play**, every step stays on screen for the same time. Set it with the **Step time** control under the pitch (1 to 30 seconds, 4 by default).
+
+| Group | Lessons |
+|---|---|
+| Build-up against a high press | The 6 drops to make a back three · The third man · The pressing trap on the touchline |
+| Progression against a mid block | The switch of play · The player between the lines · Mid block: compact, then press on the trigger |
+| Chance creation against a low block | Overlap and cutback · The wall pass · Low block: slide, cover, protect the box |
+| Transitions | Counter-attack · Counter-press |
+
+Lessons live in the `LESSONS` array in `index.html`. Each step lists its caption, its actions, and any silent repositions.
 
 ## Scenarios
 

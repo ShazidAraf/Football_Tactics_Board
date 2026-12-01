@@ -968,7 +968,7 @@ body.tab-present #presentHint{display:block}
 }
 .lesson-go:hover{filter:brightness(1.08)}
 .lesson-go:focus-visible{outline:2px solid #fff; outline-offset:2px}
-/* the Tactics folder: Default plus imports, each a folder or a single file */
+/* the Tactics folder: Basics plus imports, each a folder or a single file */
 .tac-folder{list-style:none}
 .tac-hd{display:flex; align-items:center; gap:10px; background:#171411; border:1px solid #3b342a; border-radius:11px; padding:10px 12px}
 .tac-toggle{flex:1; min-width:0; display:flex; align-items:center; gap:10px; background:none; border:none; padding:0;
@@ -1572,7 +1572,7 @@ body:not(.tab-chat):not(.tab-board) #anaBar{display:none !important}
     <div class="sheet-hd">
       <div>
         <h2 id="lessonTitle">Tactics</h2>
-        <p>Every tactic is one sequence. Load it, then step through with Next or press Play. <b>Default</b> holds the built-in lessons. Every file or folder you import lands here too.</p>
+        <p>Every tactic is one sequence. Load it, then step through with Next or press Play. <b>Basics</b> holds the built-in lessons. Every file or folder you import lands here too.</p>
       </div>
       <button class="icon-btn" id="lessonClose" type="button" aria-label="Close lessons">
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -1582,7 +1582,7 @@ body:not(.tab-chat):not(.tab-board) #anaBar{display:none !important}
     <div class="tac-foot">
       <button class="btn ghost mini" id="tacImpFile" type="button">Import a file</button>
       <button class="btn ghost mini" id="tacImpDir" type="button">Import a folder</button>
-      <button class="btn ghost mini" id="tacRestore" type="button" hidden>Restore Default</button>
+      <button class="btn ghost mini" id="tacRestore" type="button" hidden>Restore Basics</button>
       <p class="tac-note" id="tacNote">Imports are saved in this browser only. Deleting here never changes the files on GitHub.</p>
     </div>
   </div>
@@ -4061,7 +4061,7 @@ function loadLesson(id){
 }
 
 /* ── the Tactics folder ─────────────────────────────────────
-   Default holds the built-in lessons above. Every file or folder you import
+   Basics holds the built-in lessons above. Every file or folder you import
    lands next to it. Imports are kept in this browser's localStorage under
    "ftb.tactics", so they survive a refresh on this device and never touch
    the files on GitHub. Deleting here only changes this browser.          */
@@ -4081,7 +4081,7 @@ try {
   TAC.defaultGone = !!(saved && saved.defaultGone);
   if (saved && Array.isArray(saved.repoHidden)) TAC.repoHidden = saved.repoHidden.filter(x => typeof x === "string");
 } catch (e) {}
-if (!TAC.items.length) tacOpen.add("default");              // Default starts open until you have imports of your own
+if (!TAC.items.length) tacOpen.add("default");              // Basics starts open until you have imports of your own
 function saveTac(){
   try { localStorage.setItem(TAC_KEY, JSON.stringify(TAC)); tacMemOnly = false; }
   catch (e) { tacMemOnly = true; }
@@ -4332,7 +4332,7 @@ function renderLessons(){
 
   const shown = TAC.defaultGone ? [] : LESSONS.filter(l => !TAC.hidden.includes(l.id));
   if (shown.length){
-    const body = folder("default", "Default", shown.length);
+    const body = folder("default", "Basics", shown.length);
     let n = 0;
     for (const [g, name] of LESSON_GROUPS){
       const inGroup = shown.filter(l => l.group === g);
@@ -4357,7 +4357,7 @@ function renderLessons(){
   if (!shown.length && !TAC.items.length){
     const e = document.createElement("li");
     e.className = "tac-empty";
-    e.textContent = "Nothing here yet. Import a file or a folder, or restore Default.";
+    e.textContent = "Nothing here yet. Import a file or a folder, or restore Basics.";
     list.appendChild(e);
   }
   $("tacRestore").hidden = !(TAC.defaultGone || TAC.hidden.length);

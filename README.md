@@ -59,9 +59,9 @@ The **Tactics** button opens one folder that holds every sequence you can play s
 
 When you press **Play**, every step stays on screen for the same time. Set it with the **Step time** control under the pitch (1 to 30 seconds, 4 by default).
 
-### Default
+### Basics
 
-The **Default** folder holds the sixteen built-in lessons:
+The **Basics** folder holds the sixteen built-in lessons:
 
 | Group | Lessons |
 |---|---|
@@ -75,13 +75,13 @@ Built-in lessons live in the `LESSONS` array in `index.html`. Each step lists it
 
 ### Folders kept in the repo
 
-Every folder inside `tactics/` that is listed in `tactics/index.json` loads by itself under **Tactics**, tagged **GitHub**, on every device that opens the site. Right now that is `pep_guardiola`, `jurgen_klopp` and `hansi_flick`. To add one, put a folder of board exports in `tactics/` and add it to `tactics/index.json`. Deleting a GitHub folder in the Tactics list only hides it in that browser. **Restore Default** brings it back.
+Every folder inside `tactics/` that is listed in `tactics/index.json` loads by itself under **Tactics**, tagged **GitHub**, on every device that opens the site. Right now that is `pep_guardiola`, `jurgen_klopp` and `hansi_flick`. To add one, put a folder of board exports in `tactics/` and add it to `tactics/index.json`. Deleting a GitHub folder in the Tactics list only hides it in that browser. **Restore Basics** brings it back.
 
 ### Importing a file or a folder
 
 **Import** asks for **a file** or **a folder**.
 
-- **A file** is one board export (`.json`). It opens straight away in the lesson bar, with its steps, captions and question, and it is saved in the Tactics folder next to Default.
+- **A file** is one board export (`.json`). It opens straight away in the lesson bar, with its steps, captions and question, and it is saved in the Tactics folder next to Basics.
 - **A folder** loads every board `.json` inside it as its own tactic, sorted by name (`1-…`, `2-…`, `10-…`). It appears in the Tactics folder under the folder's own name, for example *Pep Guardiola*, and its first tactic opens. Files that are not board exports are skipped, and the message says how many.
 - Importing the same file or folder name again replaces the old copy.
 - A file without a `lesson` field takes its title from the file name, and plays every drawn phase.
@@ -90,7 +90,7 @@ Imports are saved in **this browser only** (localStorage, key `ftb.tactics`). Th
 
 ### Deleting
 
-Every folder and every tactic in the list has a delete button. The first click asks, the second deletes. This works for an imported folder, a file inside it, a single imported file, a built-in lesson and the whole Default folder. Deleting only changes your own browser, never the files on GitHub. **Restore Default** brings back any built-in lessons you removed.
+Every folder and every tactic in the list has a delete button. The first click asks, the second deletes. This works for an imported folder, a file inside it, a single imported file, a built-in lesson and the whole Basics folder. Deleting only changes your own browser, never the files on GitHub. **Restore Basics** brings back any built-in lessons you removed.
 
 ## Analysis
 

@@ -83,12 +83,12 @@ function pick(w, input, files){
   L = B.ev("LESSON");
   ok("first file of the folder opens", L && L.id === folder.files[0].id && L.title === dir + " · 1 build up", L && L.title);
 
-  /* 5. the Tactics sheet: Default first, then the folder and the single file */
+  /* 5. the Tactics sheet: Basics first, then the folder and the single file */
   B.$("lessonBtn").click();
   const tops = [...B.$("lessonList").children];
   const names = tops.map(li => li.classList.contains("tac-folder") ? "folder:" + li.querySelector(".tac-name").textContent : "file:" + li.querySelector(".nm3").textContent);
-  ok("sheet shows Default, the file and the folder, in import order", names.join("|") === "folder:Default|file:Pep build up|folder:" + dir, names.join("|"));
-  ok("Default holds all 16 built-in lessons", B.$("lessonList").querySelectorAll('[data-folder="default"] .lesson-row').length === 16);
+  ok("sheet shows Basics, the file and the folder, in import order", names.join("|") === "folder:Basics|file:Pep build up|folder:" + dir, names.join("|"));
+  ok("Basics holds all 16 built-in lessons", B.$("lessonList").querySelectorAll('[data-folder="default"] .lesson-row').length === 16);
   const dirLi = B.$("lessonList").querySelector(`[data-folder="${folder.id}"]`);
   ok("new folder is open", dirLi.classList.contains("open"));
   dirLi.querySelectorAll("[data-load]")[1].click();
@@ -122,13 +122,13 @@ function pick(w, input, files){
   delOf("b1").click(); delOf("b1").click();
   ok("a default lesson can be removed", B.$("lessonList").querySelectorAll('[data-folder="default"] .lesson-row').length === 15 && !B.$("tacRestore").hidden);
   delOf("default").click(); delOf("default").click();
-  ok("the whole Default folder can be removed", !B.$("lessonList").querySelector('[data-folder="default"]'));
+  ok("the whole Basics folder can be removed", !B.$("lessonList").querySelector('[data-folder="default"]'));
   delOf(fold.id).click(); delOf(fold.id).click();
   ok("a whole imported folder can be removed", B.ev("TAC.items.length") === 0);
   ok("empty sheet says what to do", /Nothing here yet/.test(B.$("lessonList").textContent));
   ok("deletes are kept in this browser", JSON.parse(B.w.localStorage.getItem("ftb.tactics")).items.length === 0);
   B.$("tacRestore").click();
-  ok("Restore Default brings all 16 back", B.$("lessonList").querySelectorAll('[data-folder="default"] .lesson-row').length === 16 && B.$("tacRestore").hidden);
+  ok("Restore Basics brings all 16 back", B.$("lessonList").querySelectorAll('[data-folder="default"] .lesson-row').length === 16 && B.$("tacRestore").hidden);
 
   /* 9. not a board file */
   pick(B.w, B.$("importFile"), [file(B.w, "random.json", {hello:1})]);

@@ -1152,6 +1152,17 @@ body:not(.tab-chat):not(.tab-board) #anaBar{display:none !important}
 .ana-menu button b{font-size:12px}
 .ana-menu button span{font-size:10.5px}
 .ana-menu .ana-grp{margin:5px 8px 1px}
+
+/* Scenarios: the same button type as Tactics and Analysis, in green */
+.btn.feature{
+  display:inline-flex; align-items:center; gap:7px;
+  background:linear-gradient(180deg,#6ee69a,#2fc46e 55%,#1d9a52);
+  color:#052a14; border-color:#0f6a37;
+  box-shadow:0 3px 0 #0c5a2e, 0 8px 14px rgba(0,0,0,.35);
+}
+.btn.feature:hover{filter:brightness(1.06)}
+.btn.feature:active{transform:translateY(2px); box-shadow:0 1px 0 #0c5a2e}
+.btn.feature::after{content:none; display:none; animation:none}
 </style>
 </head>
 <body>

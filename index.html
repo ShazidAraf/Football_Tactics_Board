@@ -968,6 +968,43 @@ body.tab-present #presentHint{display:block}
 }
 .lesson-go:hover{filter:brightness(1.08)}
 .lesson-go:focus-visible{outline:2px solid #fff; outline-offset:2px}
+/* the Tactics folder: Default plus imports, each a folder or a single file */
+.tac-folder{list-style:none}
+.tac-hd{display:flex; align-items:center; gap:10px; background:#171411; border:1px solid #3b342a; border-radius:11px; padding:10px 12px}
+.tac-toggle{flex:1; min-width:0; display:flex; align-items:center; gap:10px; background:none; border:none; padding:0;
+  cursor:pointer; color:var(--chalk); font:800 14px/1.2 var(--body); text-align:left}
+.tac-toggle:focus-visible{outline:2px solid #fff; outline-offset:3px; border-radius:6px}
+.tac-caret{flex:none; width:12px; color:#f59a1b; transition:transform .15s}
+.tac-folder.open .tac-caret{transform:rotate(90deg)}
+.tac-ico{flex:none; color:#f59a1b}
+.tac-name{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.tac-count{flex:none; font:700 11px/1 var(--body); letter-spacing:.06em; color:var(--muted)}
+.tac-body{list-style:none; margin:8px 0 4px 18px; padding:0 0 0 12px; border-left:2px solid #3b342a;
+  display:flex; flex-direction:column; gap:8px}
+.tac-folder:not(.open) .tac-body{display:none}
+.tac-body .scen-grp{margin:6px 0 0}
+.tac-file .num{background:#3b342a; color:#f59a1b}
+.tac-del{flex:none; min-width:28px; height:28px; display:grid; place-items:center; padding:0 6px; cursor:pointer;
+  background:transparent; border:1px solid transparent; border-radius:7px; color:#8b8478;
+  font:800 10.5px/1 var(--body); letter-spacing:.05em; white-space:nowrap}
+.tac-del:hover{color:#ff9b90; background:#ffffff10}
+.tac-del.armed{background:#c4372c; border-color:#ff9b90; color:#fff}
+.tac-del:focus-visible{outline:2px solid #fff; outline-offset:2px}
+.tac-empty{list-style:none; font:500 12.5px/1.5 var(--body); color:var(--muted); padding:4px 2px}
+.tac-foot{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-top:16px; padding-top:14px; border-top:1px solid #33373c}
+.tac-foot .btn.mini{padding:9px 12px; font-size:12px}
+.tac-foot .btn[hidden]{display:none}
+.tac-note{flex-basis:100%; margin:2px 0 0; font:500 11.5px/1.5 var(--body); color:var(--muted)}
+.tac-note.warn{color:#ff9b90}
+.imp-menu{position:fixed; z-index:96; display:flex; flex-direction:column; gap:4px; min-width:190px; padding:6px;
+  background:#1d2024; border:1px solid #3c4046; border-radius:11px; box-shadow:0 14px 30px rgba(0,0,0,.55)}
+.imp-menu[hidden]{display:none}
+.imp-menu button{display:flex; flex-direction:column; gap:3px; align-items:flex-start; text-align:left; cursor:pointer;
+  background:transparent; border:1px solid transparent; border-radius:8px; padding:9px 11px;
+  color:var(--chalk); font:800 13px/1.2 var(--body)}
+.imp-menu button span{font:500 11px/1.2 var(--body); color:var(--muted)}
+.imp-menu button:hover, .imp-menu button:focus-visible{background:#ffffff12; border-color:#5b6068; outline:none}
+.imp-menu button[hidden]{display:none}
 .lesson-bar[hidden]{display:none}
 .lesson-bar{
   margin-top:12px; background:#211d18; border:1px solid #3b342a; border-radius:14px;
@@ -1102,17 +1139,18 @@ body:not(.tab-chat):not(.tab-board) #lessonBar{display:none !important}
       <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><rect x=".9" y=".9" width="12.2" height="10.2" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M7 .9v10.2" stroke="currentColor" stroke-width="1.4"/><circle cx="7" cy="6" r="2.1" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>
       Scenarios
     </button>
-    <button class="btn lesson" id="lessonBtn" type="button" title="Step-by-step attack and defence sequences, played on the board">
+    <button class="btn lesson" id="lessonBtn" type="button" title="Your tactics: the built-in lessons and everything you import, played step by step">
       <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M1 2.2c2-.9 4-.9 6 0v8.6c-2-.9-4-.9-6 0zM13 2.2c-2-.9-4-.9-6 0v8.6c2-.9 4-.9 6 0z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
-      Lessons
+      Tactics
     </button>
     <button class="btn ghost" id="importBtn" type="button">Import</button>
     <button class="btn ghost" id="resetBtn" type="button">Reset</button>
     <button class="btn export" id="exportBtn" type="button">
       <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1v8m0 0L3.6 5.6M7 9l3.4-3.4M1.5 12.5h11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      Export JSON
+      Export
     </button>
     <input type="file" id="importFile" accept="application/json,.json" hidden>
+    <input type="file" id="importDir" webkitdirectory multiple hidden>
 
     <div class="pop" id="pop" hidden>
       <input id="popName" type="text" maxlength="28" aria-label="Formation name" placeholder="Name this shape">
@@ -1311,7 +1349,7 @@ body:not(.tab-chat):not(.tab-board) #lessonBar{display:none !important}
     <div class="playlog-col" data-team="blue"><h4 id="plHdBlue">Blue</h4><ol id="plBlue"></ol></div>
   </div>
 
-  <p class="hint">Open <b>Lessons</b> for step-by-step attack and defence sequences · try <b>Scenarios</b> for low blocks, presses and set pieces · in <b>MOVE</b> mode drag players and the ball; click a magnet to rate, sub or add a face · pick a <b>drawing tool</b> to sketch runs, passes and zones — click any drawing to reshape it, Esc steps back, Ctrl+Z undoes, Delete removes · <b>Export / Import</b> carry everything as JSON.</p>
+  <p class="hint">Open <b>Tactics</b> for step-by-step sequences: the built-in lessons and everything you import · try <b>Scenarios</b> for low blocks, presses and set pieces · in <b>MOVE</b> mode drag players and the ball; click a magnet to rate, sub or add a face · pick a <b>drawing tool</b> to sketch runs, passes and zones — click any drawing to reshape it, Esc steps back, Ctrl+Z undoes, Delete removes · <b>Export / Import</b> carry everything as JSON.</p>
 </main>
 
 <aside class="chat" aria-label="Board analyst">
@@ -1445,15 +1483,26 @@ body:not(.tab-chat):not(.tab-board) #lessonBar{display:none !important}
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="lessonTitle">
     <div class="sheet-hd">
       <div>
-        <h2 id="lessonTitle">Lessons</h2>
-        <p>Each lesson is one sequence. Load it, then step through with Next or press Play. You are always Red. Change the arrow colours from the colour button in the left tool column.</p>
+        <h2 id="lessonTitle">Tactics</h2>
+        <p>Every tactic is one sequence. Load it, then step through with Next or press Play. <b>Default</b> holds the built-in lessons. Every file or folder you import lands here too.</p>
       </div>
       <button class="icon-btn" id="lessonClose" type="button" aria-label="Close lessons">
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
       </button>
     </div>
     <ul class="scen-list lesson-list" id="lessonList"></ul>
+    <div class="tac-foot">
+      <button class="btn ghost mini" id="tacImpFile" type="button">Import a file</button>
+      <button class="btn ghost mini" id="tacImpDir" type="button">Import a folder</button>
+      <button class="btn ghost mini" id="tacRestore" type="button" hidden>Restore Default</button>
+      <p class="tac-note" id="tacNote">Imports are saved in this browser only. Deleting here never changes the files on GitHub.</p>
+    </div>
   </div>
+</div>
+
+<div class="imp-menu" id="impMenu" role="menu" hidden>
+  <button type="button" role="menuitem" id="impPickFile">A file<span>one tactic (.json)</span></button>
+  <button type="button" role="menuitem" id="impPickDir">A folder<span>every .json inside it</span></button>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -3511,6 +3560,7 @@ const LESSON_GROUPS = [
   ["p", "Duel 2 · Progression against a mid block"],
   ["c", "Duel 3 · Chance creation against a low block"],
   ["t", "Transitions · The moment the ball changes sides"],
+  ["f", "FC 27 · Attacks to practise in the game"],
 ];
 const LESSONS = [
   { id:"b1", group:"b", title:"Build-up 1: the 6 drops to make a back three",
@@ -3725,6 +3775,110 @@ const LESSONS = [
       {cap:"You have the ball again, 35 metres from goal, and Blue has just started to run forward. Principle: the counter-press is decided before you lose the ball. It works only if your players are close to the ball and close to each other."}
     ],
     ask:"Your five attackers are all on the last line, far apart, when you lose the ball. Can you counter-press? What must the team do instead?" },
+
+  /* ── FC 27: attacks to practise in the game. Inputs: PlayStation / Xbox. ── */
+  { id:"f1", group:"f", title:"FC 27 · 1. Curved run and lobbed through ball",
+    desc:"The meta attack. Their line is high, so bend your striker in behind and lift the ball over it.",
+    ball:"rDM",
+    red:[[6,50,"GK"],[30,12,"LB"],[22,38,"LCB"],[22,62,"RCB"],[30,88,"RB"],[36,46,"DM"],[42,64,"RCM"],[44,40,"SS"],[56,14,"LW"],[58,51,"ST"],[56,86,"RW"]],
+    blue:[[92,50,"GK"],[62,78,"LB"],[63,58,"LCB"],[63,42,"RCB"],[62,22,"RB"],[50,66,"LCM"],[52,50,"DM"],[50,32,"RCM"],[44,84,"LM"],[36,52,"ST"],[44,16,"RM"]],
+    steps:[
+      {cap:"Blue holds a high line near halfway. The orange zone behind it is about 30 metres of empty grass. {rDM} plays a simple pass to {rSS}, who is facing forward.",
+       acts:[["zone",[67,24],[90,76]],["pass","rDM","rSS"]]},
+      {cap:"Before the pass, trigger a curved run for {rST} (L1 + R1 / LB + RB). He bends from between the centre backs into the space behind them. Then lift the ball into that space with a lobbed through ball (L1 + Triangle / LB + Y). Aim at where he is going, not where he is: in FC 27 through balls follow your aim exactly.",
+       acts:[["lobthrough","rSS","rST",[80,44]],["run","bRCB",[74,41]],["run","bLCB",[72,55]],["run","rRW",[80,74]]]},
+      {cap:"{rST} is through with {bRCB} chasing. Do not slow down to dribble the keeper. Shoot early, low and to the far post, before the defender recovers.",
+       rep:[["bGK",88,41]],
+       acts:[["shot","rST",[100,56]]]},
+      {cap:"Why it works: the AI makes dangerous runs, and a high line leaves space behind it. One trigger, one lofted pass, one shot. Practise it in Skill Games or Kick Off until the aim is automatic."}
+    ],
+    ask:"Blue drops their line deep, to the edge of their own box. Is this attack still on? What would you look for instead?" },
+
+  { id:"f2", group:"f", title:"FC 27 · 2. Pass and follow, then cut back",
+    desc:"Wide attack. Pass inside, let the winger curve round his full back, and pull the ball back along the ground.",
+    ball:"rLW",
+    red:[[30,50,"GK"],[60,12,"LB"],[44,36,"LCB"],[44,64,"RCB"],[60,88,"RB"],[56,46,"DM"],[62,62,"RCM"],[72,40,"SS"],[70,16,"LW"],[80,50,"ST"],[76,84,"RW"]],
+    blue:[[96,50,"GK"],[82,78,"LB"],[86,58,"LCB"],[86,40,"RCB"],[82,20,"RB"],[72,64,"LCM"],[74,48,"DM"],[78,40,"RCM"],[66,86,"LM"],[58,50,"ST"],[66,14,"RM"]],
+    steps:[
+      {cap:"{rLW} has the ball, but {bRB} and {bRM} are both near him. Play it inside to {rSS} with a pass and follow (L1 + R1 + X / LB + RB + A). {rLW} passes and at once makes a curved run round the outside of {bRB}.",
+       acts:[["pass","rLW","rSS"],["run","rLW",[80,8]]]},
+      {cap:"{bRB} turned to watch the ball, so the runner is behind him. {rSS} plays a ground through ball (Triangle / Y) down the line into the run.",
+       acts:[["through","rSS","rLW",[91,14]],["run","bRB",[88,21]]]},
+      {cap:"Blue's defenders run back toward their own goal. {rST} attacks the near post and pulls them deeper. {rSS} arrives late, into the space they leave around the penalty spot.",
+       rep:[["bRB",89,19],["bRCB",94,36],["bLCB",94,61],["bLB",90,72],["bRCM",80,33],["bDM",82,58],["bLCM",79,64]],
+       acts:[["zone",[85,41],[91,55]],["run","rST",[95,41]],["run","rSS",[87,47]]]},
+      {cap:"Cut it back along the ground with a normal pass (X / A), not a cross. In FC 27 crosses land in space more often and clean headers are rarer, so a pass to feet is the safer chance.",
+       rep:[["bGK",97,46]],
+       acts:[["pass","rLW","rSS"]]},
+      {cap:"{rSS} shoots first time. The keeper is still guarding the near post, so the far side is open.",
+       acts:[["shot","rSS",[100,54]]]},
+      {cap:"Principle: pass and follow turns 1 v 2 into 2 v 2. The cutback finds the space a retreating defence always leaves behind it."}
+    ],
+    ask:"{bRM} follows the curved run all the way. Who is free now, and what pass do you play?" },
+
+  { id:"f3", group:"f", title:"FC 27 · 3. Drop, lay off, winger curves in",
+    desc:"Central combination. Call the striker short, play up, back, then through to the winger waiting on the last line.",
+    ball:"rSS",
+    red:[[25,50,"GK"],[56,12,"LB"],[42,36,"LCB"],[42,62,"RCB"],[56,88,"RB"],[49,45,"DM"],[60,62,"RCM"],[62,40,"SS"],[78,16,"LW"],[79,50,"ST"],[78,84,"RW"]],
+    blue:[[96,50,"GK"],[82,78,"LB"],[84,58,"LCB"],[84,42,"RCB"],[82,22,"RB"],[72,64,"LCM"],[74,50,"DM"],[72,31,"RCM"],[66,82,"LM"],[56,50,"ST"],[66,18,"RM"]],
+    steps:[
+      {cap:"{rSS} has the ball, but {bDM} blocks the pass into {rST}. Call {rST} short (R1 / RB). He drops into the pocket in front of the defence, and {bRCB} follows him out.",
+       acts:[["run","rST",[71,45]],["run","bRCB",[77,45]]]},
+      {cap:"Up. {rSS} passes into {rST}'s feet.",
+       acts:[["pass","rSS","rST"]]},
+      {cap:"Back. {rST} lays it off first time to {rSS}, who is now facing forward. Look at the gap {bRCB} left in Blue's back line.",
+       acts:[["zone",[82,30],[93,46]],["pass","rST","rSS"]]},
+      {cap:"Through. {rLW} waited level with the last defender so he stayed onside. In FC 27 the AI winger does this himself, then curves in when the pass is played. {rSS} plays a ground through ball (Triangle / Y) into the gap.",
+       acts:[["through","rSS","rLW",[88,38]]]},
+      {cap:"{rLW} finishes across the keeper into the far corner.",
+       rep:[["bGK",94,40]],
+       acts:[["shot","rLW",[100,54]]]},
+      {cap:"Principle: a striker who drops pulls a centre back out of the line. Quick passes through the middle exploit the hole before it closes."}
+    ],
+    ask:"{bRCB} does not follow {rST}. He stays in the line. What does {rST} do with the ball instead?" },
+
+  { id:"f4", group:"f", title:"FC 27 · 4. Counter against a high line",
+    desc:"You win the ball while Blue is upfield. Out, over the top, square. Three actions before they recover.",
+    ball:"rDM",
+    red:[[5,50,"GK"],[18,22,"LB"],[15,40,"LCB"],[15,60,"RCB"],[18,78,"RB"],[28,50,"DM"],[29,70,"RCM"],[38,44,"SS"],[40,14,"LW"],[50,54,"ST"],[42,86,"RW"]],
+    blue:[[92,50,"GK"],[40,90,"LB"],[58,60,"LCB"],[58,40,"RCB"],[38,9,"RB"],[33,63,"LCM"],[46,50,"DM"],[32,36,"RCM"],[24,84,"LW"],[22,50,"ST"],[24,16,"RW"]],
+    steps:[
+      {cap:"You just won the ball. Blue's full backs are high and only two centre backs are behind the ball. First action: get it out of the crowd to {rSS}, who can turn.",
+       acts:[["pass","rDM","rSS"],["run","rST",[56,56]]]},
+      {cap:"Second action: {bRB} is stranded upfield, so the space is behind him. Send {rLW} running (point the stick at him and press L1 / LB), then a lobbed through ball over the top (L1 + Triangle / LB + Y).",
+       acts:[["lobthrough","rSS","rLW",[74,22]],["run","bRCB",[70,30]],["run","rST",[72,52]]]},
+      {cap:"{rLW} carries the ball at goal. Do not sprint too early, or the touch gets heavy. {bLCB} must come across to stop him, so {rST} is left alone in the middle.",
+       acts:[["dribble","rLW",[86,32]],["run","rST",[86,54]],["run","bLCB",[82,35]],["run","bRCB",[79,27]]]},
+      {cap:"Third action: square it to {rST}. It is now 2 v 1 against the keeper.",
+       rep:[["bGK",93,42]],
+       acts:[["pass","rLW","rST"]]},
+      {cap:"{rST} scores into the open side of the goal.",
+       acts:[["shot","rST",[100,56]]]},
+      {cap:"Principle: against a high line, a counter needs only three forward actions. Every extra touch gives Blue a second to recover."}
+    ],
+    ask:"Blue keeps both full backs at home when they attack. Where is the space now, and how does your counter change?" },
+
+  { id:"f5", group:"f", title:"FC 27 · 5. Switch, overlap decoy, finesse from the edge",
+    desc:"Against a deep block. Move the ball side to side, use the overlap as a decoy, and shoot from the edge of the box.",
+    ball:"rLB",
+    red:[[30,50,"GK"],[62,10,"LB"],[52,36,"LCB"],[52,64,"RCB"],[64,90,"RB"],[60,50,"DM"],[68,66,"RCM"],[73,46,"SS"],[71,9,"LW"],[84,50,"ST"],[80,90,"RW"]],
+    blue:[[97,50,"GK"],[86,66,"LB"],[88,52,"LCB"],[88,36,"RCB"],[86,20,"RB"],[77,50,"LCM"],[77,32,"RCM"],[76,64,"LM"],[76,16,"RM"],[66,28,"ST"],[66,44,"SS"]],
+    steps:[
+      {cap:"Blue sits deep and has shifted to your left side. Look at the right: almost empty. Do not force a pass into the crowd. Play back to {rDM} first.",
+       acts:[["zone",[70,72],[92,98]],["pass","rLB","rDM"]]},
+      {cap:"Switch it fast with a driven ground pass (R1 + X / RB + A) to {rRB}. The ball moves faster than Blue can slide across.",
+       acts:[["pass","rDM","rRB"]]},
+      {cap:"Blue slides across, but late. {rRB} passes to {rRW} and keeps running round the outside. This overlap is a decoy: its job is to drag {bLB} wide.",
+       rep:[["bLB",86,76],["bLM",77,74],["bLCM",78,58],["bLCB",90,52],["bRCB",88,42],["bRB",86,30],["bRCM",78,42],["bRM",77,26],["bST",66,40],["bSS",66,56]],
+       acts:[["pass","rRB","rRW"],["run","rRB",[90,93]]]},
+      {cap:"{bLB} follows the overlap. {rRW} plays as an inside forward: he cuts inside onto his stronger foot, to the edge of the box. {rST} runs at the near post to pull a centre back away.",
+       acts:[["dribble","rRW",[83,68]],["run","bLB",[89,86]],["run","rST",[94,44]]]},
+      {cap:"Finesse shot (R1 + Circle / RB + B) curled to the far post. In FC 27 the result depends more on the shooter's attributes, so use a player who is good at it.",
+       rep:[["bGK",96,56]],
+       acts:[["shot","rRW",[100,45]]]},
+      {cap:"Principle: against a deep defence, be patient. Circulate the ball, use the full width, and create the chance around the edge of the box."}
+    ],
+    ask:"{bLB} ignores the overlap and stays inside. What should {rRW} do now?" },
 ];
 
 function loadLesson(id){
@@ -3816,34 +3970,261 @@ function loadLesson(id){
   try { $("lessonBar").scrollIntoView({block:"nearest", behavior:"smooth"}); } catch (e) {}
 }
 
+/* ── the Tactics folder ─────────────────────────────────────
+   Default holds the built-in lessons above. Every file or folder you import
+   lands next to it. Imports are kept in this browser's localStorage under
+   "ftb.tactics", so they survive a refresh on this device and never touch
+   the files on GitHub. Deleting here only changes this browser.          */
+const TAC_KEY = "ftb.tactics";
+const TAC = {items:[], hidden:[], defaultGone:false};      // items: {kind:"file", id, name, title, data} | {kind:"folder", id, name, files:[...]}
+const tacOpen = new Set();                                 // folders shown expanded
+let tacMemOnly = false;                                    // true when this browser refused to store them
+const tacEntryOk = f => f && typeof f.id === "string" && f.data && typeof f.data === "object";
+try {
+  const saved = JSON.parse(localStorage.getItem(TAC_KEY) || "null");
+  if (saved && Array.isArray(saved.items)){
+    TAC.items = saved.items.filter(it =>
+      it && (it.kind === "file" ? tacEntryOk(it)
+           : it.kind === "folder" && Array.isArray(it.files) && (it.files = it.files.filter(tacEntryOk)).length > 0));
+  }
+  if (saved && Array.isArray(saved.hidden)) TAC.hidden = saved.hidden.filter(x => typeof x === "string");
+  TAC.defaultGone = !!(saved && saved.defaultGone);
+} catch (e) {}
+if (!TAC.items.length) tacOpen.add("default");              // Default starts open until you have imports of your own
+function saveTac(){
+  try { localStorage.setItem(TAC_KEY, JSON.stringify(TAC)); tacMemOnly = false; }
+  catch (e) { tacMemOnly = true; }
+  return !tacMemOnly;
+}
+const tacId = () => "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const isBoardFile = d => !!d && typeof d === "object" && !Array.isArray(d) &&
+  (d.app === "football-tactics-board" || (!!d.teams && typeof d.teams === "object" && !!(d.teams.red || d.teams.blue)));
+function titleFromName(name){
+  const t = String(name).replace(/\.json$/i, "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+  return t ? t[0].toUpperCase() + t.slice(1) : "Untitled";
+}
+const tacTitle = (d, name) => d.lesson && typeof d.lesson.title === "string" && d.lesson.title.trim()
+  ? d.lesson.title.trim().slice(0, 80) : titleFromName(name).slice(0, 80);
+const natural = (a, b) => a.localeCompare(b, undefined, {numeric:true, sensitivity:"base"});
+function findTac(id){
+  for (const it of TAC.items){
+    if (it.id === id) return {entry:it, parent:null};
+    if (it.kind === "folder") for (const f of it.files) if (f.id === id) return {entry:f, parent:it};
+  }
+  return null;
+}
+const readText = f => new Promise(res => {
+  const r = new FileReader();
+  r.onload = () => res(String(r.result));
+  r.onerror = () => res(null);
+  r.readAsText(f);
+});
+/* reads the picked files; keeps board exports, lists the rest as skipped */
+async function parseBoardFiles(files){
+  const good = [], bad = [];
+  for (const f of files){
+    const path = f.webkitRelativePath || f.name;
+    if (f.name.startsWith(".")) continue;                  // .DS_Store and friends
+    if (!/\.json$/i.test(f.name)){ bad.push(path); continue; }
+    let d = null;
+    try { d = JSON.parse(await readText(f)); } catch (e) {}
+    if (!isBoardFile(d)){ bad.push(path); continue; }
+    good.push({path, name:f.name, data:d});
+  }
+  good.sort((a, b) => natural(a.path, b.path));
+  return {good, bad};
+}
+const kept = ok => ok ? "" : " · too big to keep after a refresh, so Export it to keep a copy";
+
+async function importTacticFile(file){
+  const {good} = await parseBoardFiles([file]);
+  if (!good.length){ say("Couldn't read that file — expected a tactics board export."); return null; }
+  const g = good[0];
+  const at = TAC.items.findIndex(it => it.kind === "file" && it.name === g.name);   // same file again replaces it
+  const entry = {kind:"file", id: at >= 0 ? TAC.items[at].id : tacId(), name:g.name, title:tacTitle(g.data, g.name), data:g.data};
+  if (at >= 0) TAC.items[at] = entry; else TAC.items.push(entry);
+  const ok = saveTac();
+  openTactic(entry.id);
+  say("Saved under Tactics: " + entry.title + kept(ok));
+  return entry;
+}
+
+async function importTacticFolder(files){
+  const folder = ((files[0] && files[0].webkitRelativePath) || "").split("/")[0] || "Imported folder";
+  const {good, bad} = await parseBoardFiles(files);
+  const skip = bad.length ? " · skipped " + bad.length + (bad.length === 1 ? " file that isn't" : " files that aren't") + " a board export" : "";
+  if (!good.length){ say("No tactics board files in " + folder + skip); return null; }
+  const cut = folder.length + 1;
+  const at = TAC.items.findIndex(it => it.kind === "folder" && it.name === folder);  // same folder again replaces it
+  const entry = {kind:"folder", id: at >= 0 ? TAC.items[at].id : tacId(), name:folder,
+    files: good.map(g => ({id:tacId(), name:g.path.startsWith(folder + "/") ? g.path.slice(cut) : g.name,
+                           title:tacTitle(g.data, g.name), data:g.data}))};
+  if (at >= 0) TAC.items[at] = entry; else TAC.items.push(entry);
+  const ok = saveTac();
+  tacOpen.add(entry.id);
+  openTactic(entry.files[0].id);
+  say(folder + ": " + entry.files.length + (entry.files.length === 1 ? " tactic" : " tactics") + " saved under Tactics" + skip + kept(ok));
+  return entry;
+}
+
+/* opens an imported tactic like a lesson: lesson bar, captions, steps, Play */
+function openTactic(id){
+  const hit = findTac(id);
+  if (!hit) return;
+  const e = hit.entry;
+  stopUserPlay();
+  closePop(); closeInspector();
+  try { clearAI(); } catch (err) {}
+  SHAPES.length = 0;
+  selIdx = null; hlId = null;
+  importData(JSON.parse(JSON.stringify(e.data)));
+  const drawnEnd = SHAPES.length ? userMaxPhase() + 1 : 1;  // one past the last drawn phase, so its moves play out
+  const end = Math.min(MAX_USER_PHASE, Math.max(LESSON ? LESSON.last : 1, drawnEnd, reposMax(), capMax()));
+  const title = (hit.parent ? hit.parent.name + " · " : "") + ((LESSON && LESSON.title) || e.title);
+  LESSON = {id:e.id, title:title.slice(0, 90), ask:LESSON ? LESSON.ask : "", last:end};
+  $("lessonModal").hidden = true;
+  setUserPhase(1, false);
+  setTool("none");
+  try { $("lessonBar").scrollIntoView({block:"nearest", behavior:"smooth"}); } catch (err) {}
+}
+
+function deleteTactic(id){
+  if (id === "default") TAC.defaultGone = true;
+  else if (LESSONS.some(l => l.id === id)){ if (!TAC.hidden.includes(id)) TAC.hidden.push(id); }
+  else {
+    const hit = findTac(id);
+    if (!hit) return;
+    if (hit.parent){
+      hit.parent.files = hit.parent.files.filter(f => f !== hit.entry);
+      if (!hit.parent.files.length) TAC.items = TAC.items.filter(it => it !== hit.parent);
+    } else TAC.items = TAC.items.filter(it => it !== hit.entry);
+  }
+  saveTac();
+  renderLessons();
+}
+function restoreDefaults(){
+  TAC.hidden = [];
+  TAC.defaultGone = false;
+  saveTac();
+  renderLessons();
+}
+
+const X_SVG = '<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const FOLDER_SVG = '<svg class="tac-ico" width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 2.5c0-.8.6-1.5 1.4-1.5h3.4l1.6 1.8h6.2c.8 0 1.4.6 1.4 1.4v7.9c0 .8-.6 1.4-1.4 1.4H2.4C1.6 13.5 1 12.9 1 12.1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+const CARET_SVG = '<svg class="tac-caret" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/* delete with a confirm step: first click asks, second click deletes */
+function delBtn(id, what){
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "tac-del";
+  b.title = "Delete " + what;
+  b.setAttribute("aria-label", b.title);
+  b.dataset.del = id;
+  b.innerHTML = X_SVG;
+  let armed = null;
+  b.addEventListener("click", ev => {
+    ev.stopPropagation();
+    if (!armed){
+      b.classList.add("armed");
+      b.textContent = "Delete?";
+      armed = setTimeout(() => { armed = null; b.classList.remove("armed"); b.innerHTML = X_SVG; }, 3500);
+      return;
+    }
+    clearTimeout(armed);
+    deleteTactic(id);
+  });
+  return b;
+}
+
 function renderLessons(){
   const list = $("lessonList");
   list.innerHTML = "";
-  let n = 0;
-  for (const [g, name] of LESSON_GROUPS){
-    const h = document.createElement("li");
-    h.className = "scen-grp";
-    h.textContent = name;
-    list.appendChild(h);
-    for (const L of LESSONS.filter(l => l.group === g)){
-      const li = document.createElement("li");
-      const row = document.createElement("div");
-      row.className = "scen-row lesson-row";
-      row.innerHTML = `<span class="num"></span><span class="txt"><span class="nm3"></span><span class="ds"></span></span>`;
-      row.querySelector(".num").textContent = ++n;
-      row.querySelector(".nm3").textContent = L.title;
-      row.querySelector(".ds").textContent = L.desc;
-      const go = document.createElement("button");
-      go.type = "button";
-      go.className = "lesson-go";
-      go.textContent = LESSON && LESSON.id === L.id ? "RELOAD" : "LOAD";
-      go.addEventListener("click", () => loadLesson(L.id));
-      row.appendChild(go);
-      li.appendChild(row);
+  const row = (num, title, desc, id, load, what, cls) => {
+    const li = document.createElement("li");
+    const r = document.createElement("div");
+    r.className = "scen-row lesson-row" + (cls ? " " + cls : "");
+    r.innerHTML = `<span class="num"></span><span class="txt"><span class="nm3"></span><span class="ds"></span></span>`;
+    r.querySelector(".num").textContent = num;
+    r.querySelector(".nm3").textContent = title;
+    if (desc) r.querySelector(".ds").textContent = desc; else r.querySelector(".ds").remove();
+    const go = document.createElement("button");
+    go.type = "button";
+    go.className = "lesson-go";
+    go.dataset.load = id;
+    go.textContent = LESSON && LESSON.id === id ? "RELOAD" : "LOAD";
+    go.addEventListener("click", load);
+    r.appendChild(go);
+    r.appendChild(delBtn(id, what));
+    li.appendChild(r);
+    return li;
+  };
+  const folder = (id, name, count) => {
+    const li = document.createElement("li");
+    li.className = "tac-folder" + (tacOpen.has(id) ? " open" : "");
+    li.dataset.folder = id;
+    const hd = document.createElement("div");
+    hd.className = "tac-hd";
+    const t = document.createElement("button");
+    t.type = "button";
+    t.className = "tac-toggle";
+    t.setAttribute("aria-expanded", tacOpen.has(id) ? "true" : "false");
+    t.innerHTML = CARET_SVG + FOLDER_SVG + `<span class="tac-name"></span><span class="tac-count"></span>`;
+    t.querySelector(".tac-name").textContent = name;
+    t.querySelector(".tac-count").textContent = count + (count === 1 ? " tactic" : " tactics");
+    t.addEventListener("click", () => {
+      if (tacOpen.has(id)) tacOpen.delete(id); else tacOpen.add(id);
+      li.classList.toggle("open", tacOpen.has(id));
+      t.setAttribute("aria-expanded", tacOpen.has(id) ? "true" : "false");
+    });
+    hd.appendChild(t);
+    hd.appendChild(delBtn(id, "the folder " + name));
+    const body = document.createElement("ul");
+    body.className = "tac-body";
+    li.appendChild(hd);
+    li.appendChild(body);
+    list.appendChild(li);
+    return body;
+  };
+
+  const shown = TAC.defaultGone ? [] : LESSONS.filter(l => !TAC.hidden.includes(l.id));
+  if (shown.length){
+    const body = folder("default", "Default", shown.length);
+    let n = 0;
+    for (const [g, name] of LESSON_GROUPS){
+      const inGroup = shown.filter(l => l.group === g);
+      if (!inGroup.length) continue;
+      const h = document.createElement("li");
+      h.className = "scen-grp";
+      h.textContent = name;
+      body.appendChild(h);
+      for (const L of inGroup) body.appendChild(row(++n, L.title, L.desc, L.id, () => loadLesson(L.id), L.title));
+    }
+  }
+  for (const it of TAC.items){
+    if (it.kind === "folder"){
+      const body = folder(it.id, it.name, it.files.length);
+      it.files.forEach((f, i) => body.appendChild(row(i + 1, f.title, f.name, f.id, () => openTactic(f.id), f.title)));
+    } else {
+      const li = row("", it.title, it.name, it.id, () => openTactic(it.id), it.title, "tac-file");
+      li.querySelector(".num").innerHTML = '<svg width="12" height="14" viewBox="0 0 12 14" aria-hidden="true"><path d="M1.5 1.5h6l3 3v8h-9z M7.5 1.5v3h3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>';
       list.appendChild(li);
     }
   }
+  if (!shown.length && !TAC.items.length){
+    const e = document.createElement("li");
+    e.className = "tac-empty";
+    e.textContent = "Nothing here yet. Import a file or a folder, or restore Default.";
+    list.appendChild(e);
+  }
+  $("tacRestore").hidden = !(TAC.defaultGone || TAC.hidden.length);
+  const note = $("tacNote");
+  note.classList.toggle("warn", tacMemOnly);
+  note.textContent = tacMemOnly
+    ? "This browser couldn't store your imports, so they last until you close the page. Export any you want to keep."
+    : "Imports are saved in this browser only. Deleting here never changes the files on GitHub.";
 }
+$("tacRestore").addEventListener("click", restoreDefaults);
 
 function renderLessonBar(){
   const bar = $("lessonBar");
@@ -3853,7 +4234,7 @@ function renderLessonBar(){
   if (!show) return;
   const end = Math.max(storyEnd(), userPhase);
   bar.classList.toggle("is-lesson", !!LESSON);
-  $("lbTag").textContent = LESSON ? "LESSON" : "NOTES";
+  $("lbTag").textContent = !LESSON ? "NOTES" : LESSONS.some(l => l.id === LESSON.id) ? "LESSON" : "TACTIC";
   $("lbTitle").textContent = LESSON ? LESSON.title : "Your sequence";
   $("lbStep").textContent = (LESSON ? "STEP " : "PHASE ") + userPhase + " OF " + end;
   $("lbPrev").disabled = userPhase <= 1;
@@ -5955,17 +6336,37 @@ $("exportBtn").addEventListener("click", () => {
 });
 
 /* ── import ─────────────────────────────────────────────── */
-$("importBtn").addEventListener("click", () => $("importFile").click());
+/* Import asks: a file or a folder? Either way it lands in the Tactics folder and opens like a lesson. */
+const canPickDir = "webkitdirectory" in document.createElement("input");
+$("impPickDir").hidden = !canPickDir;
+$("tacImpDir").hidden = !canPickDir;
+function closeImpMenu(){ $("impMenu").hidden = true; }
+$("importBtn").addEventListener("click", e => {
+  e.stopPropagation();
+  const m = $("impMenu");
+  if (!m.hidden){ closeImpMenu(); return; }
+  m.hidden = false;
+  const r = $("importBtn").getBoundingClientRect();
+  m.style.left = Math.max(8, Math.min(window.innerWidth - m.offsetWidth - 8, r.left)) + "px";
+  m.style.top = (r.bottom + 8) + "px";
+  $("impPickFile").focus();
+});
+document.addEventListener("click", e => { if (!$("impMenu").contains(e.target)) closeImpMenu(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeImpMenu(); });
+window.addEventListener("scroll", closeImpMenu, {passive:true});
+$("impPickFile").addEventListener("click", () => { closeImpMenu(); $("importFile").click(); });
+$("impPickDir").addEventListener("click", () => { closeImpMenu(); $("importDir").click(); });
+$("tacImpFile").addEventListener("click", () => $("importFile").click());
+$("tacImpDir").addEventListener("click", () => $("importDir").click());
 $("importFile").addEventListener("change", e => {
   const f = e.target.files[0];
   e.target.value = "";
-  if (!f) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try { importData(JSON.parse(reader.result)); }
-    catch { say("Couldn't read that file — expected a tactics board export."); }
-  };
-  reader.readAsText(f);
+  if (f) importTacticFile(f);
+});
+$("importDir").addEventListener("change", e => {
+  const files = [...e.target.files];
+  e.target.value = "";
+  if (files.length) importTacticFolder(files);
 });
 
 function importData(d){

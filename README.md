@@ -53,11 +53,15 @@ Every player action is narrated under the board, split by team side:
 
 Click a sentence to highlight its arrow on the board (jumping to the right phase); click an arrow to highlight its sentence.
 
-## Lessons
+## Tactics
 
-The **Lessons** button opens eleven built-in teaching sequences. Each lesson sets both teams, then plays a full sequence step by step with a caption for every step and a question at the end. You are always Red. Blue is the opponent. Arrows follow the team colours set in the colour dropdown.
+The **Tactics** button opens one folder that holds every sequence you can play step by step. Each one sets both teams, then plays the move with a caption for every step and, for lessons, a question at the end. You are always Red. Blue is the opponent. Arrows follow the team colours set in the colour dropdown.
 
 When you press **Play**, every step stays on screen for the same time. Set it with the **Step time** control under the pitch (1 to 30 seconds, 4 by default).
+
+### Default
+
+The **Default** folder holds the sixteen built-in lessons:
 
 | Group | Lessons |
 |---|---|
@@ -65,8 +69,24 @@ When you press **Play**, every step stays on screen for the same time. Set it wi
 | Progression against a mid block | The switch of play · The player between the lines · Mid block: compact, then press on the trigger |
 | Chance creation against a low block | Overlap and cutback · The wall pass · Low block: slide, cover, protect the box |
 | Transitions | Counter-attack · Counter-press |
+| FC 27 · Attacks to practise in the game | Curved run and lobbed through ball · Pass and follow, then cut back · Drop, lay off, winger curves in · Counter against a high line · Switch, overlap decoy, finesse from the edge |
 
-Lessons live in the `LESSONS` array in `index.html`. Each step lists its caption, its actions, and any silent repositions.
+Built-in lessons live in the `LESSONS` array in `index.html`. Each step lists its caption, its actions, and any silent repositions.
+
+### Importing a file or a folder
+
+**Import** asks for **a file** or **a folder**.
+
+- **A file** is one board export (`.json`). It opens straight away in the lesson bar, with its steps, captions and question, and it is saved in the Tactics folder next to Default.
+- **A folder** loads every board `.json` inside it as its own tactic, sorted by name (`1-…`, `2-…`, `10-…`). It appears in the Tactics folder under the folder's own name, for example *Pep Guardiola*, and its first tactic opens. Files that are not board exports are skipped, and the message says how many.
+- Importing the same file or folder name again replaces the old copy.
+- A file without a `lesson` field takes its title from the file name, and plays every drawn phase.
+
+Imports are saved in **this browser only** (localStorage, key `ftb.tactics`). They stay after a refresh, but they do not reach other devices, other people or GitHub. **Export** downloads the tactic on the board as JSON, so you can keep a copy.
+
+### Deleting
+
+Every folder and every tactic in the list has a delete button. The first click asks, the second deletes. This works for an imported folder, a file inside it, a single imported file, a built-in lesson and the whole Default folder. Deleting only changes your own browser, never the files on GitHub. **Restore Default** brings back any built-in lessons you removed.
 
 ## Scenarios
 

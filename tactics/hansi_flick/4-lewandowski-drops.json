@@ -1,6 +1,6 @@
 {
  "app": "football-tactics-board",
- "exportedAt": "2026-12-01T19:02:24.040Z",
+ "exportedAt": "2026-12-01T19:26:11.790Z",
  "coordinates": {
   "space": "pitch-percent",
   "x": "0 = left goal line, 100 = right goal line",
@@ -180,7 +180,7 @@
     },
     {
      "id": "red-7",
-     "number": 6,
+     "number": 8,
      "name": "",
      "role": "LCM",
      "position": null,
@@ -711,7 +711,7 @@
  ],
  "captions": {
   "1": "Red 9 drops out of the front line into the pocket in front of the defence. This is Robert Lewandowski. Red 10 stays high, between the lines.",
-  "2": "Red 6 passes into Red 9. Blue 4 follows him out to stop him turning. That leaves a gap behind.",
+  "2": "Red 8 passes into Red 9. Blue 4 follows him out to stop him turning. That leaves a gap behind.",
   "3": "Red 9 does not turn. He plays first time into the run of Red 10, the number 10, who attacks the space Blue 4 left.",
   "4": "Red 10 finishes past the keeper.",
   "5": "Principle: a striker who drops drags a centre back with him. The runner from midfield goes where the defender was."

@@ -3986,11 +3986,13 @@ function loadLesson(id){
   for (const team of ["red", "blue"]){
     const rows = L[team];
     const hasSS = rows.some(r => r[2] === "SS");
+    const taken = new Set(rows.filter(r => !(r[2] === "LCM" && hasSS)).map(r => L_NUM[r[2]]));
+    const lcmNum = [8, 6, 14, 16].find(n => !taken.has(n));  // the SS wears 10, so the LCM takes a free midfield shirt
     const keepPeople = !!sq[team].value;                   // a loaded squad keeps its names and shirts
     rows.forEach(([x, y, label], i) => {
       const p = players.get(`${team}-${i+1}`);
       p.x = x; p.y = y; p.label = label;
-      if (!keepPeople) p.n = label === "LCM" && hasSS ? 6 : (L_NUM[label] || i + 1);
+      if (!keepPeople) p.n = label === "LCM" && hasSS ? lcmNum : (L_NUM[label] || i + 1);
       p.el.style.transitionDelay = "0ms";
       render(p);
       ref[team[0] + label] = p;

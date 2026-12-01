@@ -1,6 +1,6 @@
 {
  "app": "football-tactics-board",
- "exportedAt": "2026-12-01T19:02:24.023Z",
+ "exportedAt": "2026-12-01T19:26:11.778Z",
  "coordinates": {
   "space": "pitch-percent",
   "x": "0 = left goal line, 100 = right goal line",
@@ -180,7 +180,7 @@
     },
     {
      "id": "red-7",
-     "number": 6,
+     "number": 8,
      "name": "",
      "role": "LCM",
      "position": null,
@@ -691,7 +691,7 @@
   }
  ],
  "captions": {
-  "1": "Red 6 plays into Red 6 between Blue's lines. This is Pedri. He receives on the half turn, so he is already facing forward.",
+  "1": "Red 6 plays into Red 8 between Blue's lines. This is Pedri. He receives on the half turn, so he is already facing forward.",
   "2": "Red 11 did not wait. This is Raphinha. He started his diagonal run from wide as Pedri was receiving, into the gap between Blue 2 and Blue 4. Pedri plays the through ball first time. Red 9 attacks the near post to keep the centre backs busy.",
   "3": "Red 11 is in on goal and finishes across the keeper into the far corner.",
   "4": "Principle: if the playmaker receives facing forward and the runner has already started, the pass can go at once. One pass, from midfield to a chance."

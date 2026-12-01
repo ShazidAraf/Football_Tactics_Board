@@ -1,6 +1,6 @@
 {
  "app": "football-tactics-board",
- "exportedAt": "2026-12-01T19:02:24.032Z",
+ "exportedAt": "2026-12-01T19:26:11.783Z",
  "coordinates": {
   "space": "pitch-percent",
   "x": "0 = left goal line, 100 = right goal line",
@@ -180,7 +180,7 @@
     },
     {
      "id": "red-7",
-     "number": 6,
+     "number": 8,
      "name": "",
      "role": "LCM",
      "position": null,

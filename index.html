@@ -4081,7 +4081,6 @@ try {
   TAC.defaultGone = !!(saved && saved.defaultGone);
   if (saved && Array.isArray(saved.repoHidden)) TAC.repoHidden = saved.repoHidden.filter(x => typeof x === "string");
 } catch (e) {}
-if (!TAC.items.length) tacOpen.add("default");              // Basics starts open until you have imports of your own
 function saveTac(){
   try { localStorage.setItem(TAC_KEY, JSON.stringify(TAC)); tacMemOnly = false; }
   catch (e) { tacMemOnly = true; }
@@ -4396,7 +4395,15 @@ function renderLessonBar(){
   $("lgBlue").style.background = TEAM_INK.blue;
 }
 
-$("lessonBtn").addEventListener("click", () => { renderLessons(); $("lessonModal").hidden = false; });
+/* every folder starts collapsed; only the one holding the tactic on the board opens */
+function openUsedFolder(){
+  tacOpen.clear();
+  if (!LESSON) return;
+  if (LESSONS.some(l => l.id === LESSON.id)) { tacOpen.add("default"); return; }
+  const hit = findTac(LESSON.id);
+  if (hit && hit.parent) tacOpen.add(hit.parent.id);
+}
+$("lessonBtn").addEventListener("click", () => { openUsedFolder(); renderLessons(); $("lessonModal").hidden = false; });
 $("lessonClose").addEventListener("click", () => { $("lessonModal").hidden = true; });
 $("lessonModal").addEventListener("pointerdown", e => { if (e.target === $("lessonModal")) $("lessonModal").hidden = true; });
 $("lbPrev").addEventListener("click", () => { stopUserPlay(); setUserPhase(userPhase - 1); });

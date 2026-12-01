@@ -1100,6 +1100,58 @@ body:not(.tab-chat):not(.tab-board) #lessonBar{display:none !important}
 .ink-menu .ink-sw{width:28px; height:28px; border-radius:7px; border:2px solid #00000055; padding:0; cursor:pointer}
 .ink-menu .ink-sw.on{border-color:#ffffff; box-shadow:0 0 0 2px #16181b inset}
 .ink-note{margin:10px 0 0; font:500 10.5px/1.45 var(--body); color:#a39c8f}
+
+/* ── Analysis: button, menu, bar, overlay ── */
+.btn.analysis{
+  display:inline-flex; align-items:center; gap:7px;
+  background:linear-gradient(180deg,#5fd0ff,#22a7e6 55%,#1083c2);
+  color:#04263a; border-color:#0b5f8f;
+  box-shadow:0 3px 0 #0a4f78, 0 8px 14px rgba(0,0,0,.35);
+}
+.btn.analysis:hover{filter:brightness(1.06)}
+.btn.analysis.on{outline:2px solid #ffffff; outline-offset:2px}
+.ana-layer{pointer-events:none}
+.ana-menu{min-width:260px; max-height:calc(100vh - 140px); overflow:auto}
+.ana-menu .ana-grp{margin:6px 8px 2px; font:800 10px/1 var(--body); letter-spacing:.13em; text-transform:uppercase; color:#8fd8ff}
+.ana-menu button b{font:800 13px/1.2 var(--body); color:#f0ece4}
+.ana-menu button.on{background:#22a7e622; border-color:#22a7e6}
+.ana-menu button.on b::after{content:"  ✓"; color:#5fd0ff}
+.ana-menu .ana-off{margin-top:4px; border-top:1px solid #3b342a !important}
+.ana-menu .ana-off b{color:#ff8a80}
+.ana-bar[hidden]{display:none}
+.ana-bar{margin-top:12px; background:#121c22; border:1px solid #22a7e6; border-radius:14px; padding:12px 14px; box-shadow:0 8px 20px rgba(0,0,0,.28)}
+.ana-tag{background:#22a7e6 !important; color:#04263a !important}
+.ana-cmap{display:inline-flex; align-items:center; gap:6px; font:800 11px/1 var(--body); color:#c9c2b4; letter-spacing:.04em}
+.ana-cmap[hidden]{display:none}
+.ana-cmap select{min-width:0; padding:6px 24px 6px 9px; font-size:12px; border-radius:8px}
+.ana-legend{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:10px 2px 0; font:700 12px/1.3 var(--body); color:#f0ece4}
+.ana-legend:empty{display:none}
+.ana-legend .ana-grad{display:inline-block; width:220px; max-width:50vw; height:12px; border-radius:6px; border:1px solid #ffffff44}
+.ana-key{display:inline-flex; align-items:center; gap:7px}
+.ana-key i{display:inline-block; width:22px; height:6px; border-radius:3px}
+.ana-cap{margin:8px 2px 0; font:600 15px/1.55 var(--body); color:#ffffff}
+body:not(.tab-chat):not(.tab-board) #anaBar{display:none !important}
+@media (min-width:901px){ #anaBar{grid-area:heatp; margin-top:0} #heatPanel{grid-area:auto} }
+
+/* compact analysis bar and menu */
+.ana-bar{margin-top:8px; padding:7px 10px; border-radius:11px}
+.ana-bar .lb-top{gap:8px; flex-wrap:nowrap; min-width:0}
+.ana-bar .lb-tag{font-size:9px; padding:4px 6px}
+.ana-bar .lb-title{font-size:12.5px; flex:1 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ana-bar .lb-step{font-size:10px}
+.ana-bar .lb-nav button{padding:5px 8px; font-size:11px}
+.ana-cmap span{display:none}
+.ana-cmap select{padding:4px 20px 4px 7px; font-size:11px}
+.ana-bar .ana-legend{margin:0; gap:9px; flex-wrap:nowrap; font-size:11px; flex:none}
+.ana-bar .ana-legend .ana-grad{width:90px; height:8px}
+.ana-bar .ana-key i{width:14px; height:5px}
+.ana-cap{margin:5px 2px 0; font:500 12px/1.4 var(--body); color:#d9d3c7}
+@media (max-width:760px){ .ana-bar .lb-top{flex-wrap:wrap} .ana-bar .lb-title{flex-basis:100%} }
+.ana-menu{min-width:210px; padding:4px; gap:1px}
+.ana-menu button{padding:6px 9px}
+.ana-menu button b{font-size:12px}
+.ana-menu button span{font-size:10.5px}
+.ana-menu .ana-grp{margin:5px 8px 1px}
 </style>
 </head>
 <body>
@@ -1142,6 +1194,10 @@ body:not(.tab-chat):not(.tab-board) #lessonBar{display:none !important}
     <button class="btn lesson" id="lessonBtn" type="button" title="Your tactics: the built-in lessons and everything you import, played step by step">
       <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M1 2.2c2-.9 4-.9 6 0v8.6c-2-.9-4-.9-6 0zM13 2.2c-2-.9-4-.9-6 0v8.6c2-.9 4-.9 6 0z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
       Tactics
+    </button>
+    <button class="btn analysis" id="anaBtn" type="button" aria-haspopup="menu" aria-expanded="false" title="Analyse the picture on the board right now: heatmaps, distances, passing lanes, team shape">
+      <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M1 11h12M2.5 11V6.5M6 11V2M9.5 11V5M12 11V8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Analysis
     </button>
     <button class="btn ghost" id="importBtn" type="button">Import</button>
     <button class="btn ghost" id="resetBtn" type="button">Reset</button>
@@ -1259,7 +1315,9 @@ body:not(.tab-chat):not(.tab-board) #lessonBar{display:none !important}
         </g>
       </svg>
 
+      <svg class="draw ana-layer" id="anaheat" viewBox="0 0 1391 1000" aria-hidden="true" focusable="false"></svg>
       <svg class="draw" id="draw" viewBox="0 0 1391 1000" aria-hidden="true" focusable="false"></svg>
+      <svg class="draw ana-layer" id="anameas" viewBox="0 0 1391 1000" aria-hidden="true" focusable="false"></svg>
       <div class="capture" id="capture"></div>
       <svg class="draw" id="aidraw" viewBox="0 0 1391 1000" aria-hidden="true" focusable="false"></svg>
       <div class="ai-bar" id="aiBar" hidden>
@@ -1312,6 +1370,23 @@ body:not(.tab-chat):not(.tab-board) #lessonBar{display:none !important}
       <span><i id="lgBlue" style="background:#ffffff"></i>Opponent (Blue)</span>
       <span>Solid = run</span><span>Chevrons + bar = press</span><span>Dashed = pass</span><span>Wavy = dribble</span><span>Dotted = marking</span>
     </p>
+  </div>
+
+  <div class="ana-bar" id="anaBar" hidden aria-label="Analysis">
+    <div class="lb-top">
+      <span class="lb-tag ana-tag">ANALYSIS</span>
+      <span class="lb-title" id="anaTitle"></span>
+      <span class="lb-step" id="anaPhase"></span>
+      <label class="ana-cmap" id="anaCmapWrap"><span>Colours</span>
+        <select id="anaCmap" aria-label="Colour map">
+          <option value="auto">Auto</option><option value="redblue">Red to Blue</option><option value="rainbow">Rainbow</option>
+          <option value="viridis">Viridis</option><option value="inferno">Inferno</option><option value="grey">Greyscale</option>
+        </select>
+      </label>
+      <span class="ana-legend" id="anaLegend"></span>
+      <span class="lb-nav"><button type="button" id="anaClose" title="Turn the analysis off">&#10005;</button></span>
+    </div>
+    <p class="ana-cap" id="anaCap"></p>
   </div>
 
   <section class="panel" id="heatPanel" hidden>
@@ -1499,6 +1574,8 @@ body:not(.tab-chat):not(.tab-board) #lessonBar{display:none !important}
     </div>
   </div>
 </div>
+
+<div class="imp-menu ana-menu" id="anaMenu" role="menu" aria-label="Analysis maps" hidden></div>
 
 <div class="imp-menu" id="impMenu" role="menu" hidden>
   <button type="button" role="menuitem" id="impPickFile">A file<span>one tactic (.json)</span></button>
@@ -4750,12 +4827,12 @@ function computeHeat(kind, opts, board){
     title = "Race map — where " + focus.name + " reaches the ball first";
     caption = "Arrival-time race between " + focus.name + " and the nearest opponent, from positions and pace ratings. " +
               (focus.team === "red" ? "Red" : "Blue") + " end = he wins the race. Illustrative, not tracking data.";
-    summary = "Race heatmap rendered below the board. " + focus.name + " wins the ball first across ~" + share +
+    summary = "Race heatmap drawn on the board. " + focus.name + " wins the ball first across ~" + share +
               "% of the pitch; he is most dangerous in the " + cellName(win) + " and beaten to it around the " + cellName(lose) + ".";
   } else {
     title = "Pitch control — probability each area belongs to RED";
     caption = "Influence model from positions and pace ratings: red end = red-controlled, blue end = blue-controlled. Illustrative, not tracking data.";
-    summary = "Pitch-control heatmap rendered below the board. RED holds ~" + redShare + "% of the surface; RED is strongest in the " +
+    summary = "Pitch-control heatmap drawn on the board. RED holds ~" + redShare + "% of the surface; RED is strongest in the " +
               cellName(ma) + ", BLUE strongest in the " + cellName(mi) + ".";
   }
   return {kind, opts, NX, NY, vals, title, caption, summary};
@@ -5953,7 +6030,7 @@ const AGENT_TOOLS = [
    }},
 
   {name:"render_heatmap",
-   description:"Compute and display a probability heatmap on a second pitch below the board. kind 'pitch_control' = P(each area belongs to red), from positions and pace. kind 'reachability' = where a named player wins the race to the ball against the nearest opponent — the right lens for stopping or unleashing one player. The math runs locally; you receive a summary to build your answer on.",
+   description:"Compute and display a probability heatmap drawn on top of the main board. kind 'pitch_control' = P(each area belongs to red), from positions and pace. kind 'reachability' = where a named player wins the race to the ball against the nearest opponent — the right lens for stopping or unleashing one player. The math runs locally; you receive a summary to build your answer on.",
    input_schema:{type:"object", properties:{
      kind:{type:"string", enum:["pitch_control","reachability"]},
      player:{type:"string", description:"Required for reachability"}}, required:["kind"]},
@@ -6537,8 +6614,6 @@ renderBall();
     + '<span class="tb-tabs">'
     + '<button class="tb on" type="button" data-tab="chat">Home</button>'
     + '<button class="tb" type="button" data-tab="squads">Squads</button>'
-    + '<button class="tb" type="button" data-tab="compare">Analysis</button>'
-    + '<button class="tb" type="button" data-tab="heat">Heatmap</button>'
     + '</span>';
   document.body.prepend(bar);
   window.teamLabel = function(t){ try { return (sq[t].value || t); } catch(e){ return t; } };
@@ -6606,7 +6681,7 @@ renderBall();
     put(r1, rail.querySelector('.spacer'));
     put(r1, rail.querySelector('.phase-seg'));
     put(r1, rail.querySelector('.show-wrap'));
-    ['scenBtn', 'lessonBtn', 'resetBtn', 'importBtn', 'exportBtn'].forEach(function(id){ put(r2, document.getElementById(id)); });
+    ['scenBtn', 'lessonBtn', 'anaBtn', 'resetBtn', 'importBtn', 'exportBtn'].forEach(function(id){ put(r2, document.getElementById(id)); });
     rail.insertBefore(r2, rail.firstChild);
     rail.insertBefore(r1, r2);
     /* Keep every label it can: fold the least important ones into icons, one level at a time,
@@ -6831,7 +6906,7 @@ renderBall();
     for (var k2 = 0; k2 < vals.length; k2++) out[k2] = mx > 0 ? vals[k2]/mx : 0;
     return out;
   }
-  function possTeam(){ try { if (BALL.owner) return players.get(BALL.owner).team; } catch(e){} return 'red'; }
+  function possTeam(){ if (window.__snapPoss) return window.__snapPoss; try { if (BALL.owner) return players.get(BALL.owner).team; } catch(e){} return 'red'; }
   function mkHeat(vals, title, caption, summary){ return {kind:'custom', opts:{}, NX:HNX, NY:HNY, vals:vals, title:title, caption:caption, summary:summary || ''}; }
   var heatSel = null;                                  // {team, number} — clicked player on the heat svg
   var HEATFN = {
@@ -6847,14 +6922,24 @@ renderBall();
         'Occupation density of ' + teamLabel(T) + ' (the team in possession). Stronger colour = more bodies and influence there.');
     },
     space: function(board){
-      var ps = heatPlayers(board);
+      /* Space for the team ON THE BALL. Opponents and teammates count differently:
+         an opponent nearby closes space, a teammate nearby is the one who can use it. */
+      var T = possTeam(), O = T === 'red' ? 'blue' : 'red';
+      var mates = heatPlayers(board, T), opps = heatPlayers(board, O);
       var raw = cellsLoop(function(cx, cy){
-        var infl = 0;
-        ps.forEach(function(p){ var d = metH(p.x - cx, p.y - cy), sg = 6 + (p.pace/100)*8; var w = Math.exp(-d*d/(2*sg*sg)); if (w > infl) infl = w; });
-        return 1 - infl;
+        var dO = 1e9, dM = 1e9;
+        opps.forEach(function(p){ var d = metH(p.x - cx, p.y - cy); if (d < dO) dO = d; });
+        mates.forEach(function(p){ var d = metH(p.x - cx, p.y - cy); if (d < dM) dM = d; });
+        var free = 1 - Math.exp(-(dO*dO)/(2*7*7));          // opponents close space: ~0 within 3 m, 0.64 at 10 m
+        var prog = (T === 'red' ? cx : 100 - cx)/100;       // toward the goal we attack
+        var worth = Math.pow(prog, 1.4);                    // space near our own goal is worth little
+        var reach = Math.exp(-(dM*dM)/(2*24*24));           // a teammate must be close enough to use it
+        return free*worth*reach;
       });
-      return mkHeat(normFull(raw), 'Space map — where the pitch is open',
-        'Red = unoccupied space no player currently controls; pale = congested areas. Attack into the red.');
+      var TL = T === 'red' ? 'Red' : 'Blue', OL = T === 'red' ? 'Blue' : 'Red';
+      return mkHeat(normFull(raw), 'Space map — open space for ' + TL + ' (the team on the ball)',
+        'High = open space ' + TL + ' can attack: far from every ' + OL + ' player, close enough for a ' + TL +
+        ' player to use, and the nearer the ' + OL + ' goal the more it counts. ' + TL + ' teammates do not reduce space. Low = a ' + OL + ' player is close.');
     },
     carry: function(board){
       if (!heatSel && BALL.owner){
@@ -7073,6 +7158,8 @@ renderBall();
         'His presence weighted by closeness to the opposition goal.');
     }
   };
+  window.__heat = {HEATFN:HEATFN, PFN:PFN,
+    setSel:function(v){ heatSel = v; }, setCmap:function(c){ curCmap = c; }};
   var heatMode = 'team';
   var heatSeg = document.createElement('div');
   heatSeg.className = 'unit-seg'; heatSeg.id = 'heatSeg'; heatSeg.style.margin = '2px 2px 10px';
@@ -7168,6 +7255,451 @@ renderBall();
   bar.addEventListener('click', function(e){
     var b = e.target.closest('.tb'); if (!b) return;
     selectTab(b.dataset.tab);
+  });
+})();
+</script>
+<script>
+"use strict";
+/* ── Analysis: maps drawn straight onto the home-page pitch ──────────────
+   One map at a time, computed from the CURRENT snapshot: the phase on screen,
+   with every player where he stands as that phase opens. It refreshes by itself
+   when players move, the phase changes or the ball changes hands.            */
+(function(){
+  const H = () => window.__heat || {};
+  const met = (dx, dy) => Math.hypot(dx*1.05, dy*0.68);   // pitch-% → metres
+  const MAPS = [
+    {id:"control", grp:"Heatmaps", name:"Pitch control", ds:"Which team reaches each area first"},
+    {id:"space",   grp:"Heatmaps", name:"Space",         ds:"Where the pitch is open"},
+    {id:"poss",    grp:"Heatmaps", name:"Possession",    ds:"Where the team on the ball has bodies"},
+    {id:"danger",  grp:"Heatmaps", name:"Danger",        ds:"Threat zones near the opposition goal"},
+    {id:"carry",   grp:"Heatmaps", name:"Carry",         ds:"Where the ball carrier can run with it"},
+    {id:"dist",    grp:"Measure",  name:"Distances",     ds:"Each player to his nearest opponent, in metres"},
+    {id:"lanes",   grp:"Measure",  name:"Passing lanes", ds:"Which passes from the ball carrier are open"},
+    {id:"shape",   grp:"Team shape", name:"Whole team",      ds:"Width, depth and area of the ten outfield players"},
+    {id:"shapeBall", grp:"Team shape", name:"Around the ball", ds:"Who is within 20 m of the ball: the local numbers"},
+    {id:"shapePlayer", grp:"Team shape", name:"Around a player", ds:"Click a player: his support and the pressure on him"},
+  ];
+  let cur = null, cmapChoice = "auto", raf = null, focusId = null;
+  const RADIUS = 20;                                       // metres, for the local shapes
+  try { const c = localStorage.getItem("ftb.anaCmap"); if (c) cmapChoice = c; } catch (e) {}
+
+  const heatSvg = $("anaheat"), measSvg = $("anameas");
+  const S = (tag, attrs, text) => { const n = el(tag, attrs || {}); if (text != null) n.textContent = text; return n; };
+  const teamCol = t => {
+    const css = getComputedStyle(document.documentElement);
+    return (css.getPropertyValue(t === "red" ? "--red" : "--blue").trim()) || (t === "red" ? "#d63a2f" : "#2a5bd0");
+  };
+  const pname = (team, p) => p.name ? (p.name.split(" ").pop()) : (team === "red" ? "Red " : "Blue ") + p.number;
+
+  /* the snapshot: board export with positions as they stand in the phase on screen */
+  function snapshot(){
+    const b = JSON.parse(JSON.stringify(boardJSON()));
+    const projected = userPhase > 1 && (SHAPES.length || REPOS.length);
+    const pos = projected ? projectUserPositions(userPhase) : null;
+    const list = [];
+    for (const t of ["red", "blue"])
+      for (const p of b.teams[t].players){
+        const live = players.get(p.id);
+        if (pos && live){
+          const g = pos.get(ukey(t, idName(live)));
+          if (g){ p.x = g.x; p.y = g.y; }
+        } else if (live){ p.x = live.x; p.y = live.y; }
+        if (p.onPitch === false) continue;
+        list.push({team:t, p});
+      }
+    let ball = null;
+    try { ball = projectedBallPos(projected ? userPhase : 1); } catch (e) {}
+    let carrier = null;
+    if (ball){
+      let best = 4.5;
+      for (const q of list){
+        const d = Math.hypot(q.p.x - ball.x, q.p.y - ball.y);
+        if (d < best){ best = d; carrier = q; }
+      }
+    }
+    return {board:b, list, ball, carrier};
+  }
+
+  /* ── heatmaps ── */
+  function cmapFor(id){ return cmapChoice !== "auto" ? cmapChoice : (id === "control" ? "redblue" : "rainbow"); }
+  function heatFor(id, snap){
+    const h = H();
+    if (!h.HEATFN) return null;
+    window.__snapPoss = snap.carrier ? snap.carrier.team : null;
+    try {
+      if (id === "carry"){
+        if (!snap.carrier) return {error:"Carry needs a ball carrier. Give someone the ball first."};
+        h.setSel({team:snap.carrier.team, number:snap.carrier.p.number});
+        return h.PFN.carry(snap.board, snap.carrier.p);
+      }
+      if (id === "control") return computeHeat("control", {}, snap.board);
+      return h.HEATFN[id](snap.board);
+    } finally { window.__snapPoss = null; }
+  }
+  function drawHeat(hm){
+    heatSvg.innerHTML = "";
+    for (let j = 0; j < hm.NY; j++) for (let i = 0; i < hm.NX; i++){
+      const a = toView({x:i/hm.NX*100, y:j/hm.NY*100}), b = toView({x:(i+1)/hm.NX*100, y:(j+1)/hm.NY*100});
+      heatSvg.appendChild(S("rect", {x:a.x.toFixed(1), y:a.y.toFixed(1), width:(b.x - a.x + .6).toFixed(1),
+        height:(b.y - a.y + .6).toFixed(1), fill:heatColor(hm.vals[j*hm.NX + i]), "fill-opacity":.74}));
+    }
+    const lines = document.querySelector(".pitch g");
+    if (lines) heatSvg.insertAdjacentHTML("beforeend", lines.outerHTML);
+  }
+
+  /* ── measurements ── */
+  function pill(x, y, text, fill, dark){
+    const g = S("g", {transform:`translate(${x.toFixed(1)} ${y.toFixed(1)})`});
+    const w = 14 + text.length * 10.5;
+    g.appendChild(S("rect", {x:-w/2, y:-15, width:w, height:30, rx:15, fill, stroke:"#16181b", "stroke-width":2}));
+    g.appendChild(S("text", {y:6, "text-anchor":"middle", fill:dark ? "#16181b" : "#ffffff",
+      "font-family":"Manrope, system-ui, sans-serif", "font-size":17, "font-weight":800}, text));
+    return g;
+  }
+  const TIGHT = "#ff4d4d", MID = "#ffb020", FREE = "#33d17a";
+  function drawDistances(snap){
+    const out = [], seen = new Set();
+    let freest = null;
+    for (const q of snap.list){
+      if (q.p.role === "GK") continue;
+      let best = null;
+      for (const o of snap.list){
+        if (o.team === q.team || o.p.role === "GK") continue;
+        const d = met(o.p.x - q.p.x, o.p.y - q.p.y);
+        if (!best || d < best.d) best = {o, d};
+      }
+      if (!best) continue;
+      if (q.team === (snap.carrier ? snap.carrier.team : "red") && (!freest || best.d > freest.d)) freest = {q, o:best.o, d:best.d};
+      const key = [q.p.id, best.o.p.id].sort().join("|");
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({a:q, b:best.o, d:best.d});
+    }
+    for (const e of out){
+      const A = toView(e.a.p), B = toView(e.b.p);
+      const c = e.d < 5 ? TIGHT : e.d < 10 ? MID : FREE;
+      measSvg.appendChild(S("line", {x1:A.x, y1:A.y, x2:B.x, y2:B.y, stroke:"#16181b", "stroke-width":7, "stroke-linecap":"round", opacity:.55}));
+      measSvg.appendChild(S("line", {x1:A.x, y1:A.y, x2:B.x, y2:B.y, stroke:c, "stroke-width":4, "stroke-linecap":"round"}));
+    }
+    for (const e of out){
+      const A = toView(e.a.p), B = toView(e.b.p);
+      const c = e.d < 5 ? TIGHT : e.d < 10 ? MID : FREE;
+      measSvg.appendChild(pill((A.x + B.x)/2, (A.y + B.y)/2, Math.round(e.d) + " m", c, true));
+    }
+    const t = snap.carrier ? snap.carrier.team : "red";
+    return {title:"Distances: each player to his nearest opponent",
+      caption:"Green = free (10 m or more). Amber = 5 to 10 m. Red = tight (under 5 m). Goalkeepers left out." +
+        (freest ? " Freest " + (t === "red" ? "Red" : "Blue") + " player: " + pname(freest.q.team, freest.q.p) + ", " +
+          Math.round(freest.d) + " m from " + pname(freest.o.team, freest.o.p) + "." : ""),
+      legend:[[FREE, "10 m +"], [MID, "5 to 10 m"], [TIGHT, "under 5 m"]]};
+  }
+  function drawLanes(snap){
+    const c = snap.carrier;
+    if (!c) return {title:"Passing lanes", caption:"Nobody has the ball in this phase. Give a player the ball to see his passing lanes.", legend:[]};
+    let open = 0, shut = 0;
+    const A = c.p, rows = [];
+    for (const q of snap.list){
+      if (q.team !== c.team || q.p.id === A.id) continue;
+      const L = met(q.p.x - A.x, q.p.y - A.y);
+      let block = null;
+      for (const o of snap.list){
+        if (o.team === c.team) continue;
+        const dx = (q.p.x - A.x)*1.05, dy = (q.p.y - A.y)*0.68, rx = (o.p.x - A.x)*1.05, ry = (o.p.y - A.y)*0.68;
+        const t = (rx*dx + ry*dy) / (L*L || 1);
+        if (t <= 0.06 || t >= 0.96) continue;
+        const d = Math.abs(dx*ry - dy*rx) / (L || 1);
+        const reach = 1.6 + 0.055*L*t;                       // a longer ball gives the defender more time
+        if (d < reach && (!block || d < block.d)) block = {o, d};
+      }
+      rows.push({q, L, block});
+      if (block) shut++; else open++;
+    }
+    rows.sort((a, b) => (!!b.block) - (!!a.block));          // open lanes on top
+    for (const r of rows){
+      const P = toView(A), Q = toView(r.q.p);
+      const col = r.block ? TIGHT : FREE;
+      measSvg.appendChild(S("line", {x1:P.x, y1:P.y, x2:Q.x, y2:Q.y, stroke:"#16181b", "stroke-width":8, "stroke-linecap":"round", opacity:.5}));
+      measSvg.appendChild(S("line", {x1:P.x, y1:P.y, x2:Q.x, y2:Q.y, stroke:col, "stroke-width":4.5, "stroke-linecap":"round",
+        "stroke-dasharray":r.block ? "10 9" : null}));
+      if (r.block){
+        const X = toView(r.block.o.p);
+        measSvg.appendChild(S("circle", {cx:X.x, cy:X.y, r:27, fill:"none", stroke:TIGHT, "stroke-width":4}));
+      } else {
+        measSvg.appendChild(pill((P.x + Q.x)/2, (P.y + Q.y)/2, Math.round(r.L) + " m", FREE, true));
+      }
+    }
+    const best = rows.filter(r => !r.block).sort((a, b) => b.q.p.x*(c.team === "red" ? 1 : -1) - a.q.p.x*(c.team === "red" ? 1 : -1))[0];
+    return {title:"Passing lanes from " + pname(c.team, A),
+      caption:open + " pass" + (open === 1 ? "" : "es") + " open, " + shut + " blocked. A red ring marks the defender cutting the lane." +
+        (best ? " Most forward open pass: " + pname(best.q.team, best.q.p) + "." : ""),
+      legend:[[FREE, "open"], [TIGHT, "blocked"]]};
+  }
+  function hull(pts){
+    const p = pts.slice().sort((a, b) => a.x - b.x || a.y - b.y);
+    if (p.length < 3) return p;
+    const cr = (o, a, b) => (a.x - o.x)*(b.y - o.y) - (a.y - o.y)*(b.x - o.x);
+    const lo = [], up = [];
+    for (const q of p){ while (lo.length >= 2 && cr(lo[lo.length-2], lo[lo.length-1], q) <= 0) lo.pop(); lo.push(q); }
+    for (let i = p.length - 1; i >= 0; i--){ const q = p[i]; while (up.length >= 2 && cr(up[up.length-2], up[up.length-1], q) <= 0) up.pop(); up.push(q); }
+    return lo.slice(0, -1).concat(up.slice(0, -1));
+  }
+  function drawShape(snap){
+    const parts = [], legend = [];
+    for (const t of ["red", "blue"]){
+      const pts = snap.list.filter(q => q.team === t && q.p.role !== "GK").map(q => ({x:q.p.x, y:q.p.y}));
+      if (pts.length < 3) continue;
+      const hp = hull(pts), col = teamCol(t);
+      const v = hp.map(toView);
+      measSvg.appendChild(S("polygon", {points:v.map(q => q.x.toFixed(1) + "," + q.y.toFixed(1)).join(" "),
+        fill:col, "fill-opacity":.16, stroke:col, "stroke-width":4, "stroke-linejoin":"round"}));
+      let area = 0;
+      for (let i = 0; i < hp.length; i++){
+        const a = hp[i], b = hp[(i + 1) % hp.length];
+        area += (a.x*1.05)*(b.y*0.68) - (b.x*1.05)*(a.y*0.68);
+      }
+      area = Math.abs(area)/2;
+      const xs = pts.map(q => q.x), ys = pts.map(q => q.y);
+      const depth = (Math.max(...xs) - Math.min(...xs))*1.05, width = (Math.max(...ys) - Math.min(...ys))*0.68;
+      const line = t === "red" ? Math.min(...xs)*1.05 : (100 - Math.max(...xs))*1.05;
+      const cx = pts.reduce((s, q) => s + q.x, 0)/pts.length, cy = pts.reduce((s, q) => s + q.y, 0)/pts.length;
+      const V = toView({x:cx, y:cy});
+      measSvg.appendChild(pill(V.x, V.y + (t === "red" ? -22 : 22), Math.round(width) + " × " + Math.round(depth) + " m", col, false));
+      parts.push((t === "red" ? "Red" : "Blue") + ": " + Math.round(width) + " m wide, " + Math.round(depth) + " m deep, " +
+        Math.round(area).toLocaleString() + " m², last defender " + Math.round(line) + " m from own goal");
+      legend.push([col, t === "red" ? "Red" : "Blue"]);
+    }
+    return {title:"Whole team shape: width × depth of the ten outfield players",
+      caption:parts.join(". ") + ". A smaller area means a more compact team.", legend};
+  }
+
+
+  /* ── local shapes: around the ball, around one player ── */
+  function ringAround(c, radius, stroke){
+    const C = toView(c), R = toView({x:c.x + radius/1.05, y:c.y}), D = toView({x:c.x, y:c.y + radius/0.68});
+    measSvg.appendChild(S("ellipse", {cx:C.x, cy:C.y, rx:Math.abs(R.x - C.x), ry:Math.abs(D.y - C.y),
+      fill:"#ffffff", "fill-opacity":.05, stroke:stroke || "#ffffff", "stroke-width":3, "stroke-dasharray":"12 9"}));
+  }
+  function localGroup(snap, c, radius, skipId){
+    const near = {red:[], blue:[]};
+    for (const q of snap.list){
+      if (q.p.id === skipId) continue;
+      const d = met(q.p.x - c.x, q.p.y - c.y);
+      if (d <= radius) near[q.team].push({q, d});
+    }
+    near.red.sort((a, b) => a.d - b.d); near.blue.sort((a, b) => a.d - b.d);
+    return near;
+  }
+  function outline(team, pts){
+    const col = teamCol(team);
+    if (pts.length >= 3){
+      const v = hull(pts).map(toView);
+      measSvg.appendChild(S("polygon", {points:v.map(q => q.x.toFixed(1) + "," + q.y.toFixed(1)).join(" "),
+        fill:col, "fill-opacity":.2, stroke:col, "stroke-width":4, "stroke-linejoin":"round"}));
+    } else if (pts.length === 2){
+      const a = toView(pts[0]), b = toView(pts[1]);
+      measSvg.appendChild(S("line", {x1:a.x, y1:a.y, x2:b.x, y2:b.y, stroke:col, "stroke-width":6, "stroke-linecap":"round", opacity:.8}));
+    }
+  }
+  const TN = t => t === "red" ? "Red" : "Blue";
+  function drawShapeBall(snap){
+    if (!snap.ball) return {title:"Around the ball", caption:"Nobody has the ball in this phase. Give a player the ball first.", legend:[]};
+    const near = localGroup(snap, snap.ball, RADIUS, null);
+    ringAround(snap.ball, RADIUS);
+    for (const t of ["red", "blue"]) outline(t, near[t].map(e => e.q.p));
+    const att = snap.carrier ? snap.carrier.team : "red", def = att === "red" ? "blue" : "red";
+    const a = near[att].length, d = near[def].length;
+    const verdict = a > d ? TN(att) + " has the overload: " + (a - d) + " more player" + (a - d === 1 ? "" : "s") + " near the ball."
+                  : a < d ? TN(def) + " outnumbers " + TN(att) + " around the ball, so keeping it here is hard."
+                  : "Equal numbers around the ball.";
+    const B = toView(snap.ball);
+    measSvg.appendChild(pill(B.x, B.y - 52, TN(att) + " " + a + " v " + d + " " + TN(def), "#ffffff", true));
+    return {title:"Around the ball: " + TN(att) + " " + a + " v " + d + " " + TN(def) + " within " + RADIUS + " m",
+      caption:verdict + " The dashed ring is " + RADIUS + " m around the ball. Outlines show each team's players inside it.",
+      legend:[[teamCol("red"), "Red"], [teamCol("blue"), "Blue"]]};
+  }
+  function drawShapePlayer(snap){
+    let f = focusId ? snap.list.find(q => q.p.id === focusId) : null;
+    if (!f) f = snap.carrier;
+    if (!f) return {title:"Around a player", caption:"Click a player on the pitch to see his support and the pressure on him.", legend:[]};
+    const me = f.p, opp = f.team === "red" ? "blue" : "red";
+    const near = localGroup(snap, me, RADIUS, me.id);
+    ringAround(me, RADIUS, teamCol(f.team));
+    outline(f.team, [me].concat(near[f.team].map(e => e.q.p)));
+    const M = toView(me);
+    for (const e of near[f.team]){                        // support: distance to each nearby teammate
+      const Q = toView(e.q.p);
+      measSvg.appendChild(S("line", {x1:M.x, y1:M.y, x2:Q.x, y2:Q.y, stroke:FREE, "stroke-width":4, "stroke-linecap":"round"}));
+      measSvg.appendChild(pill((M.x + Q.x)/2, (M.y + Q.y)/2, Math.round(e.d) + " m", FREE, true));
+    }
+    for (const e of near[opp]){                           // pressure: opponents inside the ring
+      const Q = toView(e.q.p);
+      measSvg.appendChild(S("circle", {cx:Q.x, cy:Q.y, r:27, fill:"none", stroke:e.d < 5 ? TIGHT : MID, "stroke-width":4}));
+    }
+    measSvg.appendChild(S("circle", {cx:M.x, cy:M.y, r:30, fill:"none", stroke:"#ffffff", "stroke-width":5}));
+    const nm = pname(f.team, me);
+    const m1 = near[f.team][0], o1 = near[opp][0];
+    return {title:"Around " + nm + ": " + near[f.team].length + " teammate" + (near[f.team].length === 1 ? "" : "s") +
+        ", " + near[opp].length + " opponent" + (near[opp].length === 1 ? "" : "s") + " within " + RADIUS + " m",
+      caption:(m1 ? "Nearest support: " + pname(m1.q.team, m1.q.p) + ", " + Math.round(m1.d) + " m. " : "No teammate within " + RADIUS + " m: he is isolated. ") +
+        (o1 ? "Nearest opponent: " + pname(o1.q.team, o1.q.p) + ", " + Math.round(o1.d) + " m" + (o1.d < 5 ? ", so he is under pressure. " : ". ") : "No opponent close. ") +
+        "Click another player to switch.",
+      legend:[[FREE, "support"], [TIGHT, "opponent under 5 m"], [MID, "opponent 5 m +"]]};
+  }
+  /* in "Around a player", a click on any player (live or a phase replica) picks him */
+  document.addEventListener("click", e => {
+    if (cur !== "shapePlayer" || !["none", "edit", "move"].includes(tool)) return;   // not while drawing
+    const r = measSvg.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+    const vx = (e.clientX - r.left)/r.width*1391, vy = (e.clientY - r.top)/r.height*1000;
+    let best = null, bd = 34;
+    for (const q of snapshot().list){
+      const V = toView(q.p), d = Math.hypot(V.x - vx, V.y - vy);
+      if (d < bd){ bd = d; best = q; }
+    }
+    if (!best) return;
+    e.stopPropagation(); e.preventDefault();
+    focusId = best.p.id;
+    run();
+  }, true);
+
+  /* ── bar under the pitch ── */
+  function bar(info, isHeat, id){
+    $("anaBar").hidden = false;
+    $("anaTitle").textContent = info.title || "";
+    $("anaCap").textContent = info.caption || "";
+    const lg = $("anaLegend");
+    lg.innerHTML = "";
+    if (isHeat){
+      const cols = [];
+      for (let k = 0; k <= 10; k++) cols.push(heatColor(k/10));
+      const lo = id === "control" ? "Blue" : "Low", hi = id === "control" ? "Red" : "High";
+      lg.insertAdjacentHTML("beforeend", `<span class="ana-lo"></span><i class="ana-grad"></i><span class="ana-hi"></span>`);
+      lg.querySelector(".ana-lo").textContent = lo;
+      lg.querySelector(".ana-hi").textContent = hi;
+      lg.querySelector(".ana-grad").style.background = "linear-gradient(90deg," + cols.join(",") + ")";
+    } else {
+      for (const [c, t] of (info.legend || [])){
+        const s = document.createElement("span");
+        s.className = "ana-key";
+        s.innerHTML = "<i></i>";
+        s.querySelector("i").style.background = c;
+        s.append(t);
+        lg.appendChild(s);
+      }
+    }
+    $("anaCmapWrap").hidden = !isHeat;
+    $("anaCmap").value = cmapChoice;
+  }
+
+  function run(){
+    raf = null;
+    heatSvg.innerHTML = ""; measSvg.innerHTML = "";
+    if (!cur){ $("anaBar").hidden = true; return; }
+    const snap = snapshot();
+    const m = MAPS.find(x => x.id === cur);
+    if (m.grp === "Heatmaps"){
+      const h = H();
+      if (h.setCmap) h.setCmap(cmapFor(cur));
+      const hm = heatFor(cur, snap);
+      if (!hm || hm.error){ bar({title:m.name, caption:(hm && hm.error) || "This map is not available."}, false); return; }
+      drawHeat(hm);
+      bar({title:hm.title, caption:hm.caption}, true, cur);
+    } else {
+      const info = cur === "dist" ? drawDistances(snap) : cur === "lanes" ? drawLanes(snap)
+                 : cur === "shapeBall" ? drawShapeBall(snap) : cur === "shapePlayer" ? drawShapePlayer(snap) : drawShape(snap);
+      bar(info, false);
+    }
+    $("anaPhase").textContent = "PHASE " + userPhase;
+  }
+  function schedule(){ if (cur && !raf) raf = requestAnimationFrame(run); }
+  function setMap(id){
+    cur = cur === id ? null : id;
+    if (cur !== "shapePlayer") focusId = null;
+    $("anaBtn").classList.toggle("on", !!cur);
+    buildMenu();
+    run();
+    if (cur) try { $("anaBar").scrollIntoView({block:"nearest", behavior:"smooth"}); } catch (e) {}
+  }
+  window.setAnalysisMap = id => { if (cur !== id) setMap(id); };
+  window.analysisRefresh = schedule;
+
+  /* ── the menu under the Analysis button ── */
+  function buildMenu(){
+    const menu = $("anaMenu");
+    menu.innerHTML = "";
+    let grp = null;
+    for (const m of MAPS){
+      if (m.grp !== grp){
+        grp = m.grp;
+        const h = document.createElement("p");
+        h.className = "ana-grp";
+        h.textContent = grp;
+        menu.appendChild(h);
+      }
+      const b = document.createElement("button");
+      b.type = "button";
+      b.setAttribute("role", "menuitemradio");
+      b.setAttribute("aria-checked", String(cur === m.id));
+      b.className = cur === m.id ? "on" : "";
+      b.innerHTML = "<b></b><span></span>";
+      b.querySelector("b").textContent = m.name;
+      b.querySelector("span").textContent = m.ds;
+      b.addEventListener("click", () => { closeMenu(); setMap(m.id); });
+      menu.appendChild(b);
+    }
+    if (cur){
+      const off = document.createElement("button");
+      off.type = "button";
+      off.className = "ana-off";
+      off.innerHTML = "<b>Turn analysis off</b>";
+      off.addEventListener("click", () => { closeMenu(); setMap(cur); });
+      menu.appendChild(off);
+    }
+  }
+  function closeMenu(){ $("anaMenu").hidden = true; $("anaBtn").setAttribute("aria-expanded", "false"); }
+  $("anaBtn").addEventListener("click", e => {
+    e.stopPropagation();
+    const m = $("anaMenu");
+    if (!m.hidden){ closeMenu(); return; }
+    buildMenu();
+    m.hidden = false;
+    $("anaBtn").setAttribute("aria-expanded", "true");
+    const r = $("anaBtn").getBoundingClientRect();
+    m.style.left = Math.max(8, Math.min(window.innerWidth - m.offsetWidth - 8, r.left)) + "px";
+    m.style.top = (r.bottom + 8) + "px";
+    const first = m.querySelector("button");
+    if (first) first.focus();
+  });
+  document.addEventListener("click", e => { if (!$("anaMenu").contains(e.target) && e.target !== $("anaBtn")) closeMenu(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeMenu(); });
+  window.addEventListener("scroll", closeMenu, {passive:true});
+  $("anaClose").addEventListener("click", () => { if (cur) setMap(cur); });
+  $("anaCmap").addEventListener("change", e => {
+    cmapChoice = e.target.value;
+    try { localStorage.setItem("ftb.anaCmap", cmapChoice); } catch (err) {}
+    run();
+  });
+
+  /* refresh whenever the picture changes */
+  const _render = render, _renderShapes = renderShapes, _giveBall = giveBall;
+  render = function(){ const r = _render.apply(this, arguments); schedule(); return r; };
+  renderShapes = function(){ const r = _renderShapes.apply(this, arguments); schedule(); return r; };
+  giveBall = function(){ const r = _giveBall.apply(this, arguments); schedule(); return r; };
+  window.addEventListener("resize", schedule);
+
+  /* the analyst's heatmaps land on the board too */
+  showHeat = function(h){
+    if (!h || h.error) return h ? h.error : "Heatmap failed.";
+    cur = null;
+    $("anaBtn").classList.add("on");
+    heatSvg.innerHTML = ""; measSvg.innerHTML = "";
+    drawHeat(h);
+    bar({title:h.title, caption:h.caption}, true, h.kind === "reachability" ? "race" : "control");
+    $("anaPhase").textContent = "PHASE " + userPhase;
+    return h.summary;
+  };
+  $("anaClose").addEventListener("click", () => {
+    if (!cur){ heatSvg.innerHTML = ""; measSvg.innerHTML = ""; $("anaBar").hidden = true; $("anaBtn").classList.remove("on"); }
   });
 })();
 </script>

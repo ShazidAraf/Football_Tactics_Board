@@ -88,6 +88,25 @@ Imports are saved in **this browser only** (localStorage, key `ftb.tactics`). Th
 
 Every folder and every tactic in the list has a delete button. The first click asks, the second deletes. This works for an imported folder, a file inside it, a single imported file, a built-in lesson and the whole Default folder. Deleting only changes your own browser, never the files on GitHub. **Restore Default** brings back any built-in lessons you removed.
 
+## Analysis
+
+The **Analysis** button sits next to **Tactics**. It analyses the picture on the board right now: the phase on screen, with every player where he stands in that phase. Pick one map from the menu and it is drawn straight onto the pitch, with a bar underneath that explains it. The map updates by itself when you drag a player, change phase or give someone the ball. Pick it again, or press **Off**, to clear it.
+
+| Group | Map | What it shows |
+|---|---|---|
+| Heatmaps | Pitch control | Which team reaches each area first |
+| | Space | Where the pitch is open |
+| | Possession | Where the team on the ball has bodies |
+| | Danger | Threat zones near the opposition goal |
+| | Carry | Where the ball carrier can run with the ball |
+| Measure | Distances | Each player to his nearest opponent, in metres (green 10 m+, amber 5 to 10 m, red under 5 m) |
+| | Passing lanes | Which passes from the ball carrier are open, and which defender blocks the others |
+| Team shape | Whole team | Width, depth and area of each team's ten outfield players |
+| | Around the ball | Players of each team within 20 m of the ball, with the local count (for example Red 4 v 3 Blue) |
+| | Around a player | Click a player: his teammates within 20 m with distances, and the opponents pressing him |
+
+Heatmaps have a **Colours** choice (Auto, Red to Blue, Rainbow, Viridis, Inferno, Greyscale). The analyst's heatmaps are drawn on the board the same way.
+
 ## Scenarios
 
 Fifteen built-in match situations — low block, high press, **suffocating press**, gegenpress, positional attack (3-2-5), offside trap, long goal-kick battle, corners and more — plus your own saved scenarios. Everything exports/imports as JSON, phases included.

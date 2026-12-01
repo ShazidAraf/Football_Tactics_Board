@@ -1163,6 +1163,8 @@ body:not(.tab-chat):not(.tab-board) #anaBar{display:none !important}
 .btn.feature:hover{filter:brightness(1.06)}
 .btn.feature:active{transform:translateY(2px); box-shadow:0 1px 0 #0c5a2e}
 .btn.feature::after{content:none; display:none; animation:none}
+
+.tac-repo{flex:none; margin-left:8px; padding:3px 6px; border-radius:6px; font:800 9.5px/1 var(--body); letter-spacing:.08em; text-transform:uppercase; background:#2a2f36; color:#cfd6df; border:1px solid #4a525d}
 </style>
 </head>
 <body>
@@ -4064,7 +4066,7 @@ function loadLesson(id){
    "ftb.tactics", so they survive a refresh on this device and never touch
    the files on GitHub. Deleting here only changes this browser.          */
 const TAC_KEY = "ftb.tactics";
-const TAC = {items:[], hidden:[], defaultGone:false};      // items: {kind:"file", id, name, title, data} | {kind:"folder", id, name, files:[...]}
+const TAC = {items:[], hidden:[], defaultGone:false, repoHidden:[]};      // items: {kind:"file", id, name, title, data} | {kind:"folder", id, name, files:[...]}
 const tacOpen = new Set();                                 // folders shown expanded
 let tacMemOnly = false;                                    // true when this browser refused to store them
 const tacEntryOk = f => f && typeof f.id === "string" && f.data && typeof f.data === "object";
@@ -4077,6 +4079,7 @@ try {
   }
   if (saved && Array.isArray(saved.hidden)) TAC.hidden = saved.hidden.filter(x => typeof x === "string");
   TAC.defaultGone = !!(saved && saved.defaultGone);
+  if (saved && Array.isArray(saved.repoHidden)) TAC.repoHidden = saved.repoHidden.filter(x => typeof x === "string");
 } catch (e) {}
 if (!TAC.items.length) tacOpen.add("default");              // Default starts open until you have imports of your own
 function saveTac(){
@@ -4177,6 +4180,8 @@ function openTactic(id){
 }
 
 function deleteTactic(id){
+  const rh = findTac(id);
+  if (rh && !rh.parent && rh.entry.source === "repo" && !TAC.repoHidden.includes(rh.entry.name)) TAC.repoHidden.push(rh.entry.name);
   if (id === "default") TAC.defaultGone = true;
   else if (LESSONS.some(l => l.id === id)){ if (!TAC.hidden.includes(id)) TAC.hidden.push(id); }
   else {
@@ -4193,9 +4198,52 @@ function deleteTactic(id){
 function restoreDefaults(){
   TAC.hidden = [];
   TAC.defaultGone = false;
+  TAC.repoHidden = [];
   saveTac();
   renderLessons();
+  loadRepoTactics();
 }
+
+/* ── tactics folders kept in the GitHub repo ─────────────────
+   Every folder listed in tactics/index.json is loaded on start and shown
+   under Tactics with a GitHub tag, on every device. The site's own copy is
+   tried first; a page opened from disk falls back to the copy on GitHub.  */
+const REPO_RAW = "https://raw.githubusercontent.com/ShazidAraf/Football_Tactics_Board/main/";
+async function fetchJSON(path){
+  for (const base of ["", REPO_RAW]){
+    try {
+      const r = await fetch(base + path, {cache:"no-cache"});
+      if (r.ok) return await r.json();
+    } catch (e) {}
+  }
+  return null;
+}
+async function loadRepoTactics(){
+  const man = await fetchJSON("tactics/index.json");
+  if (!man || !Array.isArray(man.folders)) return 0;
+  let added = 0;
+  for (const fd of man.folders){
+    if (!fd || typeof fd.name !== "string" || !Array.isArray(fd.files)) continue;
+    if (TAC.repoHidden.includes(fd.name)) continue;
+    const names = fd.files.filter(n => typeof n === "string" && /\.json$/i.test(n)).sort(natural);
+    const files = [];
+    for (const n of names){
+      const d = await fetchJSON("tactics/" + encodeURIComponent(fd.name) + "/" + encodeURIComponent(n));
+      if (isBoardFile(d)) files.push({id:"repo:" + fd.name + "/" + n, name:n, title:tacTitle(d, n), data:d});
+    }
+    if (!files.length) continue;
+    const entry = {kind:"folder", id:"repo:" + fd.name, name:fd.name, source:"repo", files};
+    const at = TAC.items.findIndex(it => it.kind === "folder" && it.name === fd.name);   // the repo copy replaces a local one
+    if (at >= 0) TAC.items[at] = entry; else TAC.items.push(entry);
+    added++;
+  }
+  if (added){
+    saveTac();
+    if (!$("lessonModal").hidden) renderLessons();
+  }
+  return added;
+}
+loadRepoTactics();
 
 const X_SVG = '<svg width="11" height="11" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 const FOLDER_SVG = '<svg class="tac-ico" width="16" height="14" viewBox="0 0 16 14" aria-hidden="true"><path d="M1 2.5c0-.8.6-1.5 1.4-1.5h3.4l1.6 1.8h6.2c.8 0 1.4.6 1.4 1.4v7.9c0 .8-.6 1.4-1.4 1.4H2.4C1.6 13.5 1 12.9 1 12.1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
@@ -4247,7 +4295,7 @@ function renderLessons(){
     li.appendChild(r);
     return li;
   };
-  const folder = (id, name, count) => {
+  const folder = (id, name, count, fromRepo) => {
     const li = document.createElement("li");
     li.className = "tac-folder" + (tacOpen.has(id) ? " open" : "");
     li.dataset.folder = id;
@@ -4260,6 +4308,13 @@ function renderLessons(){
     t.innerHTML = CARET_SVG + FOLDER_SVG + `<span class="tac-name"></span><span class="tac-count"></span>`;
     t.querySelector(".tac-name").textContent = name;
     t.querySelector(".tac-count").textContent = count + (count === 1 ? " tactic" : " tactics");
+    if (fromRepo){
+      const tag = document.createElement("span");
+      tag.className = "tac-repo";
+      tag.textContent = "GitHub";
+      tag.title = "Kept in the GitHub repo, so it shows on every device";
+      t.querySelector(".tac-name").after(tag);
+    }
     t.addEventListener("click", () => {
       if (tacOpen.has(id)) tacOpen.delete(id); else tacOpen.add(id);
       li.classList.toggle("open", tacOpen.has(id));
@@ -4291,7 +4346,7 @@ function renderLessons(){
   }
   for (const it of TAC.items){
     if (it.kind === "folder"){
-      const body = folder(it.id, it.name, it.files.length);
+      const body = folder(it.id, it.name, it.files.length, it.source === "repo");
       it.files.forEach((f, i) => body.appendChild(row(i + 1, f.title, f.name, f.id, () => openTactic(f.id), f.title)));
     } else {
       const li = row("", it.title, it.name, it.id, () => openTactic(it.id), it.title, "tac-file");
@@ -4310,7 +4365,7 @@ function renderLessons(){
   note.classList.toggle("warn", tacMemOnly);
   note.textContent = tacMemOnly
     ? "This browser couldn't store your imports, so they last until you close the page. Export any you want to keep."
-    : "Imports are saved in this browser only. Deleting here never changes the files on GitHub.";
+    : "Folders tagged GitHub come from the repo and show on every device. Your own imports are saved in this browser only. Deleting here never changes the files on GitHub.";
 }
 $("tacRestore").addEventListener("click", restoreDefaults);
 

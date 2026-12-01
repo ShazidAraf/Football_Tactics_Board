@@ -1,0 +1,37 @@
+{
+ "note": "Folders listed here load under Tactics on start. Add a folder of board exports and list it here.",
+ "folders": [
+  {
+   "name": "hansi_flick",
+   "files": [
+    "1-high-line-offside-trap.json",
+    "2-pedri-raphinha-run.json",
+    "3-yamal-isolation.json",
+    "4-lewandowski-drops.json",
+    "5-bayern-switch-davies.json"
+   ]
+  },
+  {
+   "name": "jurgen_klopp",
+   "files": [
+    "1-gegenpress.json",
+    "2-pressing-trap.json",
+    "3-false-nine-inside-runs.json",
+    "4-full-back-switch.json",
+    "5-eight-covers-full-back.json"
+   ]
+  },
+  {
+   "name": "pep_guardiola",
+   "files": [
+    "1-goalkeeper-extra-man.json",
+    "2-false-nine.json",
+    "3-inverted-full-back.json",
+    "4-stones-box-midfield.json",
+    "5-overload-to-isolate.json",
+    "6-half-space-cutback.json",
+    "7-counter-press.json"
+   ]
+  }
+ ]
+}

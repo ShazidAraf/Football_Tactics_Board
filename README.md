@@ -73,6 +73,10 @@ The **Default** folder holds the sixteen built-in lessons:
 
 Built-in lessons live in the `LESSONS` array in `index.html`. Each step lists its caption, its actions, and any silent repositions.
 
+### Folders kept in the repo
+
+Every folder inside `tactics/` that is listed in `tactics/index.json` loads by itself under **Tactics**, tagged **GitHub**, on every device that opens the site. Right now that is `pep_guardiola`, `jurgen_klopp` and `hansi_flick`. To add one, put a folder of board exports in `tactics/` and add it to `tactics/index.json`. Deleting a GitHub folder in the Tactics list only hides it in that browser. **Restore Default** brings it back.
+
 ### Importing a file or a folder
 
 **Import** asks for **a file** or **a folder**.

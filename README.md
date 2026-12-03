@@ -113,11 +113,13 @@ Heatmaps have a **Colours** choice (Auto, Red to Blue, Rainbow, Viridis, Inferno
 
 ## 3D view
 
-Click a player on the board, then press **3D** in the top bar. The board turns into a 3D pitch with that player at the centre.
+Click a player on the board, then press **3D** in the top bar. The board turns into a 3D pitch with that player at the centre. There are three cameras.
 
 - **Orbit**: the camera circles around him from above. Drag to circle, scroll to zoom.
 - **Player's eyes**: you stand where he stands and look around. Drag to turn your head, scroll to zoom in or out.
+- **Ball**: the camera sits low behind the ball and follows it as it is passed. Drag to circle, scroll to zoom.
 - Click any player in 3D to switch to him. Press **✕** or Esc to go back to 2D.
+- **Ctrl + drag** a player (Cmd on a Mac also works) to move him. At step 1 this changes the starting position. At a later step it records where he stands for that step only, like a drag on the 2D board.
 - Back, Next and Play in the step strip still work, so the players move through the lesson in 3D.
 
 The 3D library (`vendor/three-lite.js`, a trimmed build of three.js, MIT licence in `vendor/three-LICENSE`) loads only when you first open 3D.

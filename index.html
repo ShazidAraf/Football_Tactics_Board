@@ -1013,6 +1013,8 @@ body.tab-present #presentHint{display:block}
 .v3d{position:absolute; inset:0; z-index:9000; background:#1b2530; border-radius:inherit; overflow:hidden}
 .v3d-cv{display:block; width:100%; height:100%; touch-action:none; cursor:grab}
 .v3d-cv.grab{cursor:grabbing}
+.v3d-cv.ctrl{cursor:move}
+.v3d-cv.moving{cursor:grabbing}
 .v3d-hud{position:absolute; top:10px; left:10px; right:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; pointer-events:none}
 .v3d-hud > *{pointer-events:auto}
 .v3d-tag{font:900 12px/1 var(--body); letter-spacing:.12em; padding:8px 10px; border-radius:8px; background:#ffd21e; color:#2a1600}
@@ -7828,9 +7830,11 @@ renderBall();
 </script>
 <script>
 /* ── 3D view ─────────────────────────────────────────────────────────────
-   Click a player, press 3D. Two cameras:
+   Click a player, press 3D. Three cameras:
      Orbit         circle around the player from above
      Player's eyes stand where he stands and turn your head
+     Ball          low behind the ball, following it as it moves
+   Ctrl (or Cmd) + drag moves a player, with the same rules as a 2D drag
    Reads the same state as the 2D board (players, BALL, SHAPES, userPhase),
    so it follows Back / Next / Play in the step strip. Three.js loads only
    when 3D is first opened: the repo copy first, the jsDelivr copy if that fails. */
@@ -7862,6 +7866,7 @@ renderBall();
       '<span class="v3d-seg" role="group" aria-label="Camera">' +
         '<button type="button" data-mode="orbit" class="on">Orbit</button>' +
         '<button type="button" data-mode="eye">Player\'s eyes</button>' +
+        '<button type="button" data-mode="ball">Ball</button>' +
       '</span>' +
       '<button type="button" class="v3d-x" id="v3dClose" title="Back to the 2D board (Esc)">&#10005;</button>' +
     '</div>' +
@@ -7891,7 +7896,8 @@ renderBall();
   /* ── state ── */
   const S = {open:false, mode:"orbit", focus:null,
              theta:0, phi:0.95, r:26, tx:0, ty:1, tz:0,             // orbit
-             yaw:Math.PI/2, pitch:-0.06, fov:72};                  // eyes
+             yaw:Math.PI/2, pitch:-0.06, fov:72,                   // eyes
+             bTheta:-Math.PI/2, bPhi:1.22, bR:11, bx:0, bz:0};      // ball
   let R, scene, cam, ray, ballMesh, ring, drawGroup, raf = 0, last = 0, frame = 0, drawKey = "";
   const figs = new Map();
   const TEAM_COL = {red:0xd83a3a, blue:0x2f63d9}, SHORTS = {red:0x6e1616, blue:0x142c66};
@@ -8000,7 +8006,7 @@ renderBall();
   }
   /* Where everyone stands at the current step. Later steps are projected from the drawn
      runs and repositions, the same way the 2D board and the Analysis maps place them. */
-  let targets = new Map(), ballTarget = null;
+  let targets = new Map(), ballTarget = null, ballWith = null;    // ballWith: the player who has it, or null
   function refreshTargets(){
     const projected = userPhase > 1 && (SHAPES.length || REPOS.length);
     let pos = null;
@@ -8010,6 +8016,7 @@ renderBall();
       const g = pos && pos.get(ukey(p.team, idName(p)));
       t.set(p.id, g ? {x:g.x, y:g.y} : {x:p.x, y:p.y});
     }
+    if (override && t.has(override.pid)) t.set(override.pid, {x:override.x, y:override.y});
     targets = t;
     let raw = null;                                                // the ball's true spot, not the 2D display offset
     try { if (projected) raw = projectedBallPos(userPhase); } catch (e) {}
@@ -8018,8 +8025,10 @@ renderBall();
     let best = null, bd = 2.5;                                     // a player within 2.5 m has it at his feet
     for (const p of players.values()){
       const q = t.get(p.id), w = W(q.x, q.y), d = Math.hypot(w.x - rb.x, w.z - rb.z);
-      if (d < bd){ bd = d; best = {w, dir:p.team === "red" ? 1 : -1}; }
+      if (d < bd){ bd = d; best = {w, dir:p.team === "red" ? 1 : -1, id:p.id}; }
     }
+    ballWith = best ? best.id : null;
+    if (S.mode === "ball") ballLabel();
     ballTarget = best ? {wx:best.w.x + best.dir * .6, wz:best.w.z + .15} : {wx:rb.x, wz:rb.z};
   }
   function syncPlayers(dt){
@@ -8198,12 +8207,19 @@ renderBall();
     const g = figs.get(S.focus);
     const f = g ? g.position : {x:0, z:0};
     if (S.mode === "orbit"){
-      const k = 1 - Math.exp(-dt * 6);
+      const k = mover ? 0 : 1 - Math.exp(-dt * 6);                 // hold still while a player is being dragged
       S.tx += (f.x - S.tx) * k; S.tz += (f.z - S.tz) * k;
       const sp = Math.sin(S.phi);
       cam.fov = 50;
       cam.position.set(S.tx + S.r * sp * Math.sin(S.theta), S.ty + S.r * Math.cos(S.phi), S.tz + S.r * sp * Math.cos(S.theta));
       cam.lookAt(S.tx, S.ty, S.tz);
+    } else if (S.mode === "ball"){
+      const k = mover ? 0 : 1 - Math.exp(-dt * 5), b = ballMesh.position;
+      S.bx += (b.x - S.bx) * k; S.bz += (b.z - S.bz) * k;
+      const sp = Math.sin(S.bPhi);
+      cam.fov = 55;
+      cam.position.set(S.bx + S.bR * sp * Math.sin(S.bTheta), .26 + S.bR * Math.cos(S.bPhi), S.bz + S.bR * sp * Math.cos(S.bTheta));
+      cam.lookAt(S.bx, .6, S.bz);
     } else {
       const cp = Math.cos(S.pitch);
       cam.fov = S.fov;
@@ -8211,8 +8227,9 @@ renderBall();
       cam.lookAt(f.x + Math.sin(S.yaw) * cp, 1.72 + Math.sin(S.pitch), f.z + Math.cos(S.yaw) * cp);
     }
     cam.updateProjectionMatrix();
-    if (g){ ring.position.x = g.position.x; ring.position.z = g.position.z; }
-    ring.visible = !!g && S.mode === "orbit";
+    if (S.mode === "ball"){ ring.position.x = ballMesh.position.x; ring.position.z = ballMesh.position.z; ring.scale.setScalar(.55); }
+    else if (g){ ring.position.x = g.position.x; ring.position.z = g.position.z; ring.scale.setScalar(1); }
+    ring.visible = S.mode === "ball" || (!!g && S.mode === "orbit");
   }
   function size(){
     if (!R) return;
@@ -8224,9 +8241,15 @@ renderBall();
   }
 
   /* ── focus, mode, labels ── */
+  function ballLabel(){
+    const who = document.getElementById("v3dWho"), p = ballWith && players.get(ballWith);
+    who.textContent = p ? "Ball · with " + (p.team === "red" ? "Red " : "Blue ") + p.n + (p.name ? " · " + p.name : "") : "Ball · loose";
+    who.style.background = p ? TEAM_CSS[p.team] : "#3b4148";
+  }
   function setFocus(id){
     if (!players.has(id)) return;
     S.focus = id;
+    if (S.mode === "ball") return;
     const p = players.get(id);
     const who = document.getElementById("v3dWho");
     who.textContent = (p.team === "red" ? "Red " : "Blue ") + p.n + (p.name ? " · " + p.name : "") + " · " + (p.label || "");
@@ -8241,44 +8264,124 @@ renderBall();
     S.mode = m;
     for (const b of wrap.querySelectorAll(".v3d-seg button")) b.classList.toggle("on", b.dataset.mode === m);
     document.getElementById("v3dHint").textContent = m === "orbit"
-      ? "Drag to circle around him · Scroll to zoom · Click any player to switch"
-      : "Drag to look around · Scroll to zoom in or out · Click any player to see through his eyes";
+      ? "Drag to circle around him · Scroll to zoom · Click a player to switch · Ctrl + drag to move a player"
+      : m === "eye" ? "Drag to look around · Scroll to zoom · Click a player to see through his eyes · Ctrl + drag to move one"
+      : "Follows the ball · Drag to circle around it · Scroll to zoom · Ctrl + drag to move a player";
     if (m === "eye"){ S.pitch = -0.06; S.fov = 72; lookAtBallYaw(); }
+    if (m === "ball"){
+      const p = ballWith && players.get(ballWith);                 // start behind the ball, facing the goal it is going toward
+      S.bTheta = p && p.team === "blue" ? Math.PI/2 - .55 : -Math.PI/2 + .55;   // a little to the side, so the carrier doesn't hide it
+      S.bPhi = 1.22; S.bR = 11;
+      S.bx = ballMesh.position.x; S.bz = ballMesh.position.z;
+      ballLabel();
+    } else if (S.focus) setFocus(S.focus);
   }
   for (const b of wrap.querySelectorAll(".v3d-seg button")) b.addEventListener("click", () => setMode(b.dataset.mode));
   function msg(t){ const m = document.getElementById("v3dMsg"); m.hidden = !t; m.textContent = t || ""; }
 
   /* ── input: drag to look, scroll to zoom, click to switch player ── */
-  let drag = null;
+  let drag = null, mover = null;                                  // mover: a Ctrl + drag that moves a player
+  function rayAt(e){
+    const r = cv.getBoundingClientRect();
+    ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), cam);
+    return ray;
+  }
+  function hitPlayer(e){
+    rayAt(e);
+    const objs = [];
+    for (const g of figs.values()) if (g.visible) for (const c of g.children) objs.push(c);
+    const hit = ray.intersectObjects(objs, false).find(h => h.object.userData.pid);
+    return hit ? hit.object.userData.pid : null;
+  }
+  function groundAt(e){                                            // where the pointer meets the grass
+    const r = rayAt(e).ray;
+    if (r.direction.y > -1e-4) return null;
+    const t = -r.origin.y / r.direction.y;
+    return {x:r.origin.x + r.direction.x * t, z:r.origin.z + r.direction.z * t};
+  }
+  const toPitchPct = w => ({x:clamp((w.x + 52.5) / 1.05, 0, 100), y:clamp((w.z + 34) / .68, 0, 100)});
+  let override = null;                                             // a later-step drag in progress: {pid, x, y}
+
+  cv.addEventListener("contextmenu", e => e.preventDefault());    // Ctrl + click on a Mac must not open a menu
   cv.addEventListener("pointerdown", e => {
     cv.setPointerCapture(e.pointerId);
+    if ((e.ctrlKey || e.metaKey) && R){
+      let pid = hitPlayer(e);
+      if (!pid && S.mode === "orbit") pid = S.focus;               // Ctrl + drag on the grass moves the selected player
+      const g = pid && figs.get(pid), at = groundAt(e);
+      if (g && at){
+        const p = players.get(pid);
+        mover = {pid, off:{x:g.position.x - at.x, z:g.position.z - at.z}, home:{x:p.x, y:p.y}, phase:userPhase, moved:false};
+        cv.classList.add("moving");
+        return;
+      }
+    }
     drag = {x:e.clientX, y:e.clientY, moved:0};
     cv.classList.add("grab");
   });
   cv.addEventListener("pointermove", e => {
+    if (mover){
+      const at = groundAt(e);
+      if (!at) return;
+      const w = {x:at.x + mover.off.x, z:at.z + mover.off.z}, pos = toPitchPct(w), p = players.get(mover.pid);
+      if (!p) return;
+      mover.moved = true;
+      if (mover.phase <= 1){                                       // step 1: change the starting position, as in 2D
+        p.x = pos.x; p.y = pos.y;
+        try { render(p); markCustom(p.team); } catch (err) {}
+      } else override = {pid:mover.pid, x:pos.x, y:pos.y};          // later step: shown now, recorded on release
+      const g = figs.get(mover.pid), u = g.userData, ww = W(pos.x, pos.y);
+      u.x = ww.x; u.z = ww.z; g.position.set(ww.x, 0, ww.z);
+      refreshTargets();
+      return;
+    }
     if (!drag) return;
     const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
     drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
     if (S.mode === "orbit"){ S.theta -= dx * .006; S.phi = clamp(S.phi - dy * .005, .12, 1.45); }
+    else if (S.mode === "ball"){ S.bTheta -= dx * .006; S.bPhi = clamp(S.bPhi - dy * .005, .12, 1.5); }
     else { const f = S.fov / 72; S.yaw += dx * .005 * f; S.pitch = clamp(S.pitch + dy * .004 * f, -1.2, .9); }
   });
+  function endMove(){
+    const m = mover;
+    mover = null; cv.classList.remove("moving");
+    if (!m) return;
+    if (S.mode !== "ball" && m.pid !== S.focus) setFocus(m.pid);   // select him once he is let go
+    if (!m.moved) return;
+    const p = players.get(m.pid);
+    if (m.phase > 1 && override && p){                             // same rule as a 2D drag in phase 2+
+      const key = ukey(p.team, idName(p));
+      const old = REPOS.findIndex(r => r.phase === m.phase && r.key === key);
+      if (old >= 0) REPOS.splice(old, 1);
+      REPOS.push({seq:++shapeSeq, phase:m.phase, key, x:override.x, y:override.y});
+      override = null;
+      try { renderShapes(); say("Moved for step " + m.phase + " only. Go to step 1 to change the starting position."); } catch (err) {}
+    } else {
+      try { renderShapes(); } catch (err) {}
+    }
+    refreshTargets();
+  }
   const end = e => {
+    if (mover){ endMove(); return; }
     if (!drag) return;
     const click = drag.moved < 6;
     drag = null; cv.classList.remove("grab");
     if (!click || !R) return;
-    const r = cv.getBoundingClientRect();
-    ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), cam);
-    const objs = [];
-    for (const g of figs.values()) if (g.visible) for (const c of g.children) objs.push(c);
-    const hit = ray.intersectObjects(objs, false).find(h => h.object.userData.pid);
-    if (hit && hit.object.userData.pid !== S.focus) setFocus(hit.object.userData.pid);
+    const pid = hitPlayer(e);
+    if (!pid) return;
+    if (S.mode === "ball"){ setMode("orbit"); setFocus(pid); return; }
+    if (pid !== S.focus) setFocus(pid);
   };
   cv.addEventListener("pointerup", end);
-  cv.addEventListener("pointercancel", () => { drag = null; cv.classList.remove("grab"); });
+  cv.addEventListener("pointercancel", () => { if (mover) endMove(); drag = null; cv.classList.remove("grab"); });
+  const ctrlCursor = e => cv.classList.toggle("ctrl", S.open && (e.ctrlKey || e.metaKey));
+  window.addEventListener("keydown", ctrlCursor);
+  window.addEventListener("keyup", ctrlCursor);
+  window.addEventListener("blur", () => cv.classList.remove("ctrl"));
   cv.addEventListener("wheel", e => {
     e.preventDefault();
     if (S.mode === "orbit") S.r = clamp(S.r * Math.exp(e.deltaY * .0012), 5, 100);
+    else if (S.mode === "ball") S.bR = clamp(S.bR * Math.exp(e.deltaY * .0012), 2.5, 80);
     else S.fov = clamp(S.fov * Math.exp(e.deltaY * .0008), 25, 100);
   }, {passive:false});
   window.addEventListener("keydown", e => {
@@ -8318,6 +8421,10 @@ renderBall();
     const tp = targets.get(S.focus);
     if (tp){ const w = W(tp.x, tp.y); S.tx = w.x; S.tz = w.z; }
     S.theta = 0; S.phi = .95; S.r = 26;
+    if (ballTarget){                                               // the ball starts where it is, not where it was
+      ballMesh.userData.x = ballTarget.wx; ballMesh.userData.z = ballTarget.wz;
+      ballMesh.position.set(ballTarget.wx, .26, ballTarget.wz);
+    }
     setMode(S.mode);
     size();
     drawKey = ""; frame = 0; last = performance.now();
@@ -8331,7 +8438,14 @@ renderBall();
   }
   btn.addEventListener("click", () => S.open ? close3d() : open3d());
   document.getElementById("v3dClose").addEventListener("click", close3d);
-  window.__v3d = {open:open3d, close:close3d, setMode, setFocus, state:S};
+  function screenOf(pid){                                          // where a player appears on screen (used by tests)
+    const g = figs.get(pid);
+    if (!g || !cam) return null;
+    const v = g.position.clone(); v.y = 1.1; v.project(cam);
+    const r = cv.getBoundingClientRect();
+    return {x:r.left + (v.x + 1) / 2 * r.width, y:r.top + (1 - v.y) / 2 * r.height};
+  }
+  window.__v3d = {open:open3d, close:close3d, setMode, setFocus, screenOf, state:S};
 })();
 </script>
 </body>

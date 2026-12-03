@@ -1006,6 +1006,22 @@ body.tab-present #presentHint{display:block}
 .imp-menu button:hover, .imp-menu button:focus-visible{background:#ffffff12; border-color:#5b6068; outline:none}
 .imp-menu button[hidden]{display:none}
 .lesson-bar[hidden]{display:none}
+.lb-deck[hidden]{display:none}
+.lb-deck{
+  display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap;
+  margin:0 0 8px; padding:9px 14px; border-radius:14px;
+  background:linear-gradient(180deg,#3a2a12,#2a1f10); border:2px solid #f59a1b;
+  box-shadow:0 0 0 3px rgba(245,154,27,.18), 0 6px 16px rgba(0,0,0,.35);
+}
+.lb-deck .lb-step{
+  font:900 13px/1 var(--body); letter-spacing:.1em; color:#2a1600;
+  background:#ffd21e; padding:8px 11px; border-radius:8px;
+}
+.lb-deck .lb-nav button{font-size:13px; padding:9px 14px}
+.lb-deck .lb-nav .lb-time button{padding:8px 11px; font-size:15px}
+.lb-deck .lb-time{font-size:13px}
+.lb-deck #lbPlay{background:#2fc46e; border-color:#1d7a45; color:#052a14}
+.lb-deck #lbPlay:hover{background:#4fd585}
 .lesson-bar{
   margin-top:12px; background:#211d18; border:1px solid #3b342a; border-radius:14px;
   padding:12px 14px; box-shadow:0 8px 20px rgba(0,0,0,.28);
@@ -1300,6 +1316,21 @@ body:not(.tab-chat):not(.tab-board) #anaBar{display:none !important}
   </div>
 
   <section class="frame">
+    <div class="lb-deck" id="lbDeck" hidden aria-label="Step controls">
+      <span class="lb-step" id="lbStep"></span>
+      <span class="lb-nav">
+        <button type="button" id="lbPrev">&#9664; Back</button>
+        <button type="button" id="lbNext">Next &#9654;</button>
+        <label class="lb-time" title="Seconds each step stays on screen when you press Play">
+          <span>Step time</span>
+          <button type="button" id="lbTimeDown" aria-label="Shorter step time">&minus;</button>
+          <input id="lbTime" type="number" min="1" max="30" step="1" value="4" aria-label="Seconds per step">
+          <button type="button" id="lbTimeUp" aria-label="Longer step time">+</button>
+          <span>s</span>
+        </label>
+        <button type="button" id="lbPlay">&#9654; Play</button>
+      </span>
+    </div>
     <div class="board" id="board">
       <svg class="pitch" viewBox="0 0 1391 1000" aria-hidden="true" focusable="false">
         <g transform="translate(62.6 100) scale(1.2055)" fill="none"
@@ -1361,18 +1392,7 @@ body:not(.tab-chat):not(.tab-board) #anaBar{display:none !important}
     <div class="lb-top">
       <span class="lb-tag" id="lbTag">NOTES</span>
       <span class="lb-title" id="lbTitle"></span>
-      <span class="lb-step" id="lbStep"></span>
       <span class="lb-nav">
-        <button type="button" id="lbPrev">&#9664; Back</button>
-        <button type="button" id="lbNext">Next &#9654;</button>
-        <label class="lb-time" title="Seconds each step stays on screen when you press Play">
-          <span>Step time</span>
-          <button type="button" id="lbTimeDown" aria-label="Shorter step time">&minus;</button>
-          <input id="lbTime" type="number" min="1" max="30" step="1" value="4" aria-label="Seconds per step">
-          <button type="button" id="lbTimeUp" aria-label="Longer step time">+</button>
-          <span>s</span>
-        </label>
-        <button type="button" id="lbPlay">&#9654; Play</button>
         <button type="button" id="lbClose" title="Close the lesson and clear the board">&#10005;</button>
       </span>
     </div>
@@ -4059,7 +4079,7 @@ function loadLesson(id){
   $("lessonModal").hidden = true;
   setUserPhase(1, false);
   setTool("none");
-  try { $("lessonBar").scrollIntoView({block:"nearest", behavior:"smooth"}); } catch (e) {}
+  try { $("lbDeck").scrollIntoView({block:"start", behavior:"smooth"}); } catch (e) {}
 }
 
 /* ── the Tactics folder ─────────────────────────────────────
@@ -4177,7 +4197,7 @@ function openTactic(id){
   $("lessonModal").hidden = true;
   setUserPhase(1, false);
   setTool("none");
-  try { $("lessonBar").scrollIntoView({block:"nearest", behavior:"smooth"}); } catch (err) {}
+  try { $("lbDeck").scrollIntoView({block:"start", behavior:"smooth"}); } catch (err) {}
 }
 
 function deleteTactic(id){
@@ -4375,9 +4395,11 @@ function renderLessonBar(){
   if (!bar) return;
   const show = !!LESSON || SHAPES.length > 0 || REPOS.length > 0 || capMax() > 0 || userPhase > 1;
   bar.hidden = !show;
+  $("lbDeck").hidden = !show;
   if (!show) return;
   const end = Math.max(storyEnd(), userPhase);
   bar.classList.toggle("is-lesson", !!LESSON);
+  $("lbDeck").classList.toggle("is-lesson", !!LESSON);
   $("lbTag").textContent = !LESSON ? "NOTES" : LESSONS.some(l => l.id === LESSON.id) ? "LESSON" : "TACTIC";
   $("lbTitle").textContent = LESSON ? LESSON.title : "Your sequence";
   $("lbStep").textContent = (LESSON ? "STEP " : "PHASE ") + userPhase + " OF " + end;

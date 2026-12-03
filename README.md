@@ -111,6 +111,17 @@ The **Analysis** button sits next to **Tactics**. It analyses the picture on the
 
 Heatmaps have a **Colours** choice (Auto, Red to Blue, Rainbow, Viridis, Inferno, Greyscale). The analyst's heatmaps are drawn on the board the same way.
 
+## 3D view
+
+Click a player on the board, then press **3D** in the top bar. The board turns into a 3D pitch with that player at the centre.
+
+- **Orbit**: the camera circles around him from above. Drag to circle, scroll to zoom.
+- **Player's eyes**: you stand where he stands and look around. Drag to turn your head, scroll to zoom in or out.
+- Click any player in 3D to switch to him. Press **✕** or Esc to go back to 2D.
+- Back, Next and Play in the step strip still work, so the players move through the lesson in 3D.
+
+The 3D library (`vendor/three-lite.js`, a trimmed build of three.js, MIT licence in `vendor/three-LICENSE`) loads only when you first open 3D.
+
 ## Scenarios
 
 Fifteen built-in match situations — low block, high press, **suffocating press**, gegenpress, positional attack (3-2-5), offside trap, long goal-kick battle, corners and more — plus your own saved scenarios. Everything exports/imports as JSON, phases included.

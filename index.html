@@ -1007,6 +1007,32 @@ body.tab-present #presentHint{display:block}
 .imp-menu button[hidden]{display:none}
 .lesson-bar[hidden]{display:none}
 .lb-deck[hidden]{display:none}
+
+/* 3D view */
+.v3d[hidden]{display:none}
+.v3d{position:absolute; inset:0; z-index:9000; background:#1b2530; border-radius:inherit; overflow:hidden}
+.v3d-cv{display:block; width:100%; height:100%; touch-action:none; cursor:grab}
+.v3d-cv.grab{cursor:grabbing}
+.v3d-hud{position:absolute; top:10px; left:10px; right:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; pointer-events:none}
+.v3d-hud > *{pointer-events:auto}
+.v3d-tag{font:900 12px/1 var(--body); letter-spacing:.12em; padding:8px 10px; border-radius:8px; background:#ffd21e; color:#2a1600}
+.v3d-who{font:800 13px/1 var(--body); padding:8px 11px; border-radius:8px; color:#fff; border:2px solid #ffd21e; box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.v3d-seg{display:inline-flex; margin-left:auto; background:#0e1114; border:1px solid #4a4f56; border-radius:10px; padding:3px; gap:3px}
+.v3d-seg button{font:800 12px/1 var(--body); padding:8px 12px; border-radius:7px; border:0; background:transparent; color:#d8dde3; cursor:pointer}
+.v3d-seg button.on{background:#ffd21e; color:#2a1600}
+.v3d-seg button:not(.on):hover{background:#ffffff1a}
+.v3d-x{font:800 14px/1 var(--body); width:34px; height:34px; border-radius:9px; border:1px solid #4a4f56; background:#0e1114; color:#fff; cursor:pointer}
+.v3d-x:hover{background:#2a2f35}
+.v3d-hint{position:absolute; left:50%; bottom:10px; transform:translateX(-50%); font:700 12px/1.3 var(--body); color:#fff;
+  background:rgba(10,12,14,.78); padding:7px 12px; border-radius:8px; white-space:nowrap; pointer-events:none; max-width:94%; overflow:hidden; text-overflow:ellipsis}
+.v3d-msg{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:20px;
+  font:800 15px/1.4 var(--body); color:#fff; background:rgba(16,20,26,.85)}
+.v3d-msg[hidden]{display:none}
+.v3d-btn{font-weight:800}
+.v3d-btn .v3d-cube{margin-right:5px; color:#ffd21e}
+.v3d-btn.on{background:#ffd21e; color:#2a1600; border-color:#ffd21e}
+.v3d-btn.on .v3d-cube{color:#2a1600}
+.rail .phase-seg, .tools .phase-seg{display:none !important}  /* the step strip on the board replaces it; kept in the page because the strip drives it */
 .lb-deck{
   display:flex; align-items:center; justify-content:center; gap:14px; flex-wrap:wrap;
   margin:0 0 8px; padding:9px 14px; border-radius:14px;
@@ -7798,6 +7824,514 @@ renderBall();
   $("anaClose").addEventListener("click", () => {
     if (!cur){ heatSvg.innerHTML = ""; measSvg.innerHTML = ""; $("anaBar").hidden = true; $("anaBtn").classList.remove("on"); }
   });
+})();
+</script>
+<script>
+/* ── 3D view ─────────────────────────────────────────────────────────────
+   Click a player, press 3D. Two cameras:
+     Orbit         circle around the player from above
+     Player's eyes stand where he stands and turn your head
+   Reads the same state as the 2D board (players, BALL, SHAPES, userPhase),
+   so it follows Back / Next / Play in the step strip. Three.js loads only
+   when 3D is first opened: the repo copy first, the jsDelivr copy if that fails. */
+(function(){
+  const THREE_SRC = ["./vendor/three-lite.js",
+                     "https://cdn.jsdelivr.net/gh/ShazidAraf/Football_Tactics_Board@main/vendor/three-lite.js",
+                     "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js"];
+  let T = null, loading = null;
+  function loadThree(){
+    if (!loading) loading = (async () => {
+      for (const u of THREE_SRC){ try { return await import(u); } catch (e) {} }
+      throw new Error("three.js unavailable");
+    })();
+    return loading;
+  }
+
+  const board = document.getElementById("board");
+  if (!board) return;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const W = (x, y) => ({x:x * 1.05 - 52.5, z:y * 0.68 - 34});     // pitch % → metres, centre spot at 0,0
+
+  /* ── the overlay and the button ── */
+  const wrap = document.createElement("div");
+  wrap.className = "v3d"; wrap.id = "v3d"; wrap.hidden = true;
+  wrap.innerHTML =
+    '<canvas class="v3d-cv" aria-label="3D view of the pitch"></canvas>' +
+    '<div class="v3d-hud">' +
+      '<span class="v3d-tag">3D</span><span class="v3d-who" id="v3dWho"></span>' +
+      '<span class="v3d-seg" role="group" aria-label="Camera">' +
+        '<button type="button" data-mode="orbit" class="on">Orbit</button>' +
+        '<button type="button" data-mode="eye">Player\'s eyes</button>' +
+      '</span>' +
+      '<button type="button" class="v3d-x" id="v3dClose" title="Back to the 2D board (Esc)">&#10005;</button>' +
+    '</div>' +
+    '<div class="v3d-hint" id="v3dHint"></div>' +
+    '<div class="v3d-msg" id="v3dMsg" hidden></div>';
+  board.appendChild(wrap);
+  for (const ev of ["pointerdown", "pointerup", "click", "dblclick", "contextmenu"])
+    wrap.addEventListener(ev, e => e.stopPropagation());              // the 2D board must not react underneath
+  const cv = wrap.querySelector("canvas");
+
+  const btn = document.createElement("button");
+  btn.type = "button"; btn.className = "btn ghost v3d-btn"; btn.id = "v3dBtn";
+  btn.innerHTML = '<span class="v3d-cube" aria-hidden="true">&#9645;</span>3D';
+  btn.title = "3D view: click a player on the board, then press 3D";
+  btn.setAttribute("aria-pressed", "false");
+  const sw = document.querySelector(".rail .show-wrap");
+  if (sw) sw.parentNode.insertBefore(btn, sw); else document.querySelector(".rail").appendChild(btn);
+  try { window.fitRail && window.fitRail(); } catch (e) {}
+
+  let lastPick = null;                                             // the last magnet you clicked in 2D
+  board.addEventListener("pointerdown", e => {
+    const m = e.target.closest && e.target.closest(".magnet");
+    if (!m) return;
+    for (const p of players.values()) if (p.el === m){ lastPick = p.id; break; }
+  }, true);
+
+  /* ── state ── */
+  const S = {open:false, mode:"orbit", focus:null,
+             theta:0, phi:0.95, r:26, tx:0, ty:1, tz:0,             // orbit
+             yaw:Math.PI/2, pitch:-0.06, fov:72};                  // eyes
+  let R, scene, cam, ray, ballMesh, ring, drawGroup, raf = 0, last = 0, frame = 0, drawKey = "";
+  const figs = new Map();
+  const TEAM_COL = {red:0xd83a3a, blue:0x2f63d9}, SHORTS = {red:0x6e1616, blue:0x142c66};
+  const TEAM_CSS = {red:"#d83a3a", blue:"#2f63d9"};
+
+  /* ── scene ── */
+  function build(){
+    R = new T.WebGLRenderer({canvas:cv, antialias:true});
+    R.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    R.shadowMap.enabled = true;
+    R.shadowMap.type = T.PCFSoftShadowMap;
+    R.outputColorSpace = T.SRGBColorSpace;
+    scene = new T.Scene();
+    scene.background = new T.Color(0x1b2530);
+    scene.fog = new T.Fog(0x1b2530, 110, 240);
+    cam = new T.PerspectiveCamera(50, 1, 0.1, 600);
+    scene.add(new T.HemisphereLight(0xffffff, 0x2a4a2a, 1.7));
+    const sun = new T.DirectionalLight(0xffffff, 2.1);
+    sun.position.set(-25, 60, 30);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, {left:-65, right:65, top:50, bottom:-50, near:1, far:170});
+    scene.add(sun);
+
+    const around = new T.Mesh(new T.PlaneGeometry(190, 140), new T.MeshLambertMaterial({color:0x2b5530}));
+    around.rotation.x = -Math.PI/2; around.position.y = -0.02; around.receiveShadow = true;
+    scene.add(around);
+    const pitch = new T.Mesh(new T.PlaneGeometry(105, 68), new T.MeshLambertMaterial({map:pitchTexture()}));
+    pitch.rotation.x = -Math.PI/2; pitch.receiveShadow = true;
+    scene.add(pitch);
+    addGoal(-52.5, -1); addGoal(52.5, 1);
+
+    ballMesh = new T.Mesh(new T.SphereGeometry(0.26, 24, 16), new T.MeshStandardMaterial({color:0xffffff, roughness:.45}));
+    ballMesh.castShadow = true;
+    scene.add(ballMesh);
+    ring = new T.Mesh(new T.RingGeometry(0.8, 1.12, 48),
+                      new T.MeshBasicMaterial({color:0xffd21e, transparent:true, opacity:.95, depthWrite:false}));
+    ring.rotation.x = -Math.PI/2; ring.position.y = 0.05; ring.renderOrder = 3;
+    scene.add(ring);
+    drawGroup = new T.Group();
+    scene.add(drawGroup);
+    ray = new T.Raycaster();
+    new ResizeObserver(size).observe(wrap);
+  }
+
+  function pitchTexture(){
+    const K = 20, c = document.createElement("canvas");
+    c.width = 105 * K; c.height = 68 * K;
+    const g = c.getContext("2d");
+    for (let i = 0; i < 14; i++){ g.fillStyle = i % 2 ? "#3a7a41" : "#44894b"; g.fillRect(i * c.width / 14, 0, c.width / 14 + 1, c.height); }
+    g.strokeStyle = "rgba(255,255,255,.96)"; g.fillStyle = "#ffffff"; g.lineWidth = 0.14 * K;
+    const line = (x1, y1, x2, y2) => { g.beginPath(); g.moveTo(x1*K, y1*K); g.lineTo(x2*K, y2*K); g.stroke(); };
+    const rect = (x, y, w, h) => g.strokeRect(x*K, y*K, w*K, h*K);
+    const arc = (x, y, r, a0, a1) => { g.beginPath(); g.arc(x*K, y*K, r*K, a0, a1); g.stroke(); };
+    const dot = (x, y) => { g.beginPath(); g.arc(x*K, y*K, 0.25*K, 0, 7); g.fill(); };
+    rect(0.07, 0.07, 104.86, 67.86);
+    line(52.5, 0, 52.5, 68); arc(52.5, 34, 9.15, 0, 7); dot(52.5, 34);
+    const a = Math.acos(5.5 / 9.15);
+    rect(0, 13.84, 16.5, 40.32); rect(0, 24.84, 5.5, 18.32); dot(11, 34); arc(11, 34, 9.15, -a, a);
+    rect(88.5, 13.84, 16.5, 40.32); rect(99.5, 24.84, 5.5, 18.32); dot(94, 34); arc(94, 34, 9.15, Math.PI - a, Math.PI + a);
+    for (const [x, y, s] of [[0,0,0], [105,0,Math.PI/2], [105,68,Math.PI], [0,68,-Math.PI/2]]) arc(x, y, 1, s, s + Math.PI/2);
+    const t = new T.CanvasTexture(c);
+    t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8;
+    return t;
+  }
+
+  function addGoal(x, s){
+    const mat = new T.MeshStandardMaterial({color:0xffffff, roughness:.4});
+    const post = h => new T.Mesh(new T.CylinderGeometry(0.07, 0.07, h, 10), mat);
+    for (const z of [-3.66, 3.66]){ const p = post(2.44); p.position.set(x, 1.22, z); p.castShadow = true; scene.add(p); }
+    const bar = post(7.46); bar.rotation.x = Math.PI/2; bar.position.set(x, 2.44, 0); bar.castShadow = true; scene.add(bar);
+    const net = new T.Mesh(new T.BoxGeometry(2, 2.44, 7.32, 4, 5, 14),
+                           new T.MeshBasicMaterial({color:0xffffff, wireframe:true, transparent:true, opacity:.22}));
+    net.position.set(x + s, 1.22, 0);
+    scene.add(net);
+  }
+
+  /* ── players ── */
+  function figure(p){
+    const g = new T.Group();
+    const shirt  = new T.MeshStandardMaterial({color:TEAM_COL[p.team], roughness:.6});
+    const shorts = new T.MeshStandardMaterial({color:SHORTS[p.team], roughness:.7});
+    const skin   = new T.MeshStandardMaterial({color:0xd9a77f, roughness:.8});
+    const legs = new T.Mesh(new T.CylinderGeometry(0.21, 0.15, 0.92, 14), shorts); legs.position.y = 0.46;
+    const body = new T.Mesh(new T.CylinderGeometry(0.29, 0.23, 0.74, 16), shirt);  body.position.y = 1.29;
+    const head = new T.Mesh(new T.SphereGeometry(0.16, 18, 12), skin);             head.position.y = 1.83;
+    const sp = new T.Sprite(new T.SpriteMaterial({depthTest:false, transparent:true}));
+    sp.renderOrder = 10;
+    for (const m of [legs, body, head]){ m.castShadow = true; m.userData.pid = p.id; g.add(m); }
+    sp.userData.pid = p.id;
+    g.add(sp);
+    g.userData = {pid:p.id, sprite:sp, key:null, x:null, z:null};
+    scene.add(g);
+    return g;
+  }
+  function numTexture(n, team, focus){
+    const c = document.createElement("canvas"); c.width = c.height = 128;
+    const g = c.getContext("2d");
+    g.beginPath(); g.arc(64, 64, 54, 0, 7);
+    g.fillStyle = TEAM_CSS[team]; g.fill();
+    g.lineWidth = focus ? 12 : 7; g.strokeStyle = focus ? "#ffd21e" : "#ffffff"; g.stroke();
+    g.fillStyle = "#ffffff"; g.font = "800 62px system-ui, -apple-system, sans-serif";
+    g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(n), 64, 68);
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
+    return t;
+  }
+  /* Where everyone stands at the current step. Later steps are projected from the drawn
+     runs and repositions, the same way the 2D board and the Analysis maps place them. */
+  let targets = new Map(), ballTarget = null;
+  function refreshTargets(){
+    const projected = userPhase > 1 && (SHAPES.length || REPOS.length);
+    let pos = null;
+    try { if (projected) pos = projectUserPositions(userPhase); } catch (e) {}
+    const t = new Map();
+    for (const p of players.values()){
+      const g = pos && pos.get(ukey(p.team, idName(p)));
+      t.set(p.id, g ? {x:g.x, y:g.y} : {x:p.x, y:p.y});
+    }
+    targets = t;
+    let raw = null;                                                // the ball's true spot, not the 2D display offset
+    try { if (projected) raw = projectedBallPos(userPhase); } catch (e) {}
+    if (!raw) raw = BALL.owner && t.get(BALL.owner) ? t.get(BALL.owner) : {x:BALL.x, y:BALL.y};
+    const rb = W(raw.x, raw.y);
+    let best = null, bd = 2.5;                                     // a player within 2.5 m has it at his feet
+    for (const p of players.values()){
+      const q = t.get(p.id), w = W(q.x, q.y), d = Math.hypot(w.x - rb.x, w.z - rb.z);
+      if (d < bd){ bd = d; best = {w, dir:p.team === "red" ? 1 : -1}; }
+    }
+    ballTarget = best ? {wx:best.w.x + best.dir * .6, wz:best.w.z + .15} : {wx:rb.x, wz:rb.z};
+  }
+  function syncPlayers(dt){
+    const k = 1 - Math.exp(-dt * 7);
+    const seen = new Set();
+    for (const p of players.values()){
+      seen.add(p.id);
+      let g = figs.get(p.id);
+      if (!g){ g = figure(p); figs.set(p.id, g); }
+      const tp = targets.get(p.id) || p, u = g.userData, w = W(tp.x, tp.y);
+      if (u.x === null){ u.x = w.x; u.z = w.z; } else { u.x += (w.x - u.x) * k; u.z += (w.z - u.z) * k; }
+      g.position.set(u.x, 0, u.z);
+      const key = p.n + "|" + p.team + "|" + (p.id === S.focus);
+      if (u.key !== key){
+        u.key = key;
+        const m = u.sprite.material;
+        if (m.map) m.map.dispose();
+        m.map = numTexture(p.n, p.team, p.id === S.focus); m.needsUpdate = true;
+      }
+      g.visible = p.onPitch !== false && !(S.mode === "eye" && p.id === S.focus);   // in his eyes you are inside him
+      const d = cam.position.distanceTo(g.position);
+      const s = clamp(d * 0.042, 0.75, 3.4);
+      u.sprite.scale.set(s, s, 1);
+      u.sprite.position.y = 2.15 + s * 0.45;
+    }
+    for (const [id, g] of figs) if (!seen.has(id)){ scene.remove(g); figs.delete(id); }
+  }
+  function syncBall(dt){
+    const w = ballTarget ? {x:ballTarget.wx, z:ballTarget.wz} : {x:0, z:0}, k = 1 - Math.exp(-dt * 7), u = ballMesh.userData;
+    if (u.x === undefined){ u.x = w.x; u.z = w.z; } else { u.x += (w.x - u.x) * k; u.z += (w.z - u.z) * k; }
+    ballMesh.position.set(u.x, 0.26, u.z);
+  }
+
+  /* ── drawings: the same runs, passes and zones as the 2D board ── */
+  function shapesKey(){
+    try {
+      return userPhase + "#" + SHAPES.map(s => s.id + ":" + shPhase(s) + ":" + s.type + ":" + inkOf(s) + ":" +
+        s.pts.map(q => q.x.toFixed(1) + "," + q.y.toFixed(1)).join(";")).join("|");
+    } catch (e) { return "x"; }
+  }
+  const flat = (col, op) => new T.MeshBasicMaterial({color:col, transparent:true, opacity:op, side:T.DoubleSide,
+                                                     depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2});
+  function addMesh(pos, idx, col, op){
+    const geo = new T.BufferGeometry();
+    geo.setAttribute("position", new T.Float32BufferAttribute(pos, 3));
+    geo.setIndex(idx);
+    const m = new T.Mesh(geo, flat(col, op));
+    m.renderOrder = 2;
+    drawGroup.add(m);
+  }
+  function resample(pts){
+    let len = 0;
+    for (let i = 1; i < pts.length; i++) len += pts[i].distanceTo(pts[i-1]);
+    const n = Math.max(2, Math.ceil(len / 0.4));
+    if (pts.length > 2) return new T.CatmullRomCurve3(pts, false, "centripetal").getSpacedPoints(n);
+    const out = [];
+    for (let i = 0; i <= n; i++) out.push(pts[0].clone().lerp(pts[1], i / n));
+    return out;
+  }
+  function wavy(path){
+    let total = 0;
+    for (let i = 1; i < path.length; i++) total += path[i].distanceTo(path[i-1]);
+    const out = []; let s = 0;
+    for (let i = 0; i < path.length; i++){
+      if (i) s += path[i].distanceTo(path[i-1]);
+      const a = path[Math.max(0, i-1)], b = path[Math.min(path.length-1, i+1)];
+      const L = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+      const amp = 0.5 * Math.sin(s * 2.4) * Math.min(1, s / 1.2, (total - s) / 1.2);
+      out.push(new T.Vector3(path[i].x - (b.z - a.z) / L * amp, 0, path[i].z + (b.x - a.x) / L * amp));
+    }
+    return out;
+  }
+  function ribbon(path, w, col, op, dash){
+    const y = 0.04, segs = [];
+    if (!dash) segs.push(path);
+    else {
+      const per = dash[0] + dash[1];
+      let s = 0, cur = null;
+      for (let i = 1; i < path.length; i++){
+        const a = path[i-1], b = path[i], L = a.distanceTo(b), steps = Math.max(1, Math.ceil(L / 0.08));
+        for (let j = 0; j < steps; j++){
+          const p0 = a.clone().lerp(b, j / steps), p1 = a.clone().lerp(b, (j + 1) / steps);
+          if ((s + L * (j + .5) / steps) % per < dash[0]){ if (!cur){ cur = [p0]; segs.push(cur); } cur.push(p1); }
+          else cur = null;
+        }
+        s += L;
+      }
+    }
+    const pos = [], idx = [];
+    for (const sg of segs){
+      if (sg.length < 2) continue;
+      const base = pos.length / 3;
+      for (let i = 0; i < sg.length; i++){
+        const a = sg[Math.max(0, i-1)], b = sg[Math.min(sg.length-1, i+1)];
+        let dx = b.x - a.x, dz = b.z - a.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+        const nx = -dz * w / 2, nz = dx * w / 2;
+        pos.push(sg[i].x + nx, y, sg[i].z + nz, sg[i].x - nx, y, sg[i].z - nz);
+        if (i){ const k = base + (i - 1) * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+      }
+    }
+    if (idx.length) addMesh(pos, idx, col, op);
+  }
+  function endDir(path){
+    const b = path[path.length-1], a = path[Math.max(0, path.length-4)];
+    let dx = b.x - a.x, dz = b.z - a.z; const L = Math.hypot(dx, dz) || 1;
+    return {b, dx:dx / L, dz:dz / L};
+  }
+  function arrow(path, col, op, size){
+    const {b, dx, dz} = endDir(path), nx = -dz, nz = dx, y = 0.045;
+    addMesh([b.x + dx*size*.45, y, b.z + dz*size*.45,
+             b.x - dx*size*.7 + nx*size*.5, y, b.z - dz*size*.7 + nz*size*.5,
+             b.x - dx*size*.7 - nx*size*.5, y, b.z - dz*size*.7 - nz*size*.5], [0, 1, 2], col, op);
+  }
+  function endBar(path, col, op, w){
+    const {b, dx, dz} = endDir(path);
+    ribbon([new T.Vector3(b.x - dz*w, 0, b.z + dx*w), new T.Vector3(b.x + dz*w, 0, b.z - dx*w)], 0.3, col, op);
+  }
+  function rebuildDrawings(){
+    for (const c of [...drawGroup.children]){ drawGroup.remove(c); c.geometry.dispose(); c.material.dispose(); }
+    for (const raw of SHAPES){
+      const ph = shPhase(raw);
+      if (ph > userPhase) continue;                                // future phases stay hidden, like 2D
+      const op = ph < userPhase ? .2 : .95;
+      const type = raw.type === "through" ? "pass" : raw.type === "lobthrough" ? "lob" : raw.type;
+      const col = new T.Color(inkOf(raw));
+      const pts = raw.pts.map(q => { const w = W(q.x, q.y); return new T.Vector3(w.x, 0, w.z); });
+      if (pts.length < 2) continue;
+      if (type === "zone"){
+        const x0 = Math.min(pts[0].x, pts[1].x), x1 = Math.max(pts[0].x, pts[1].x);
+        const z0 = Math.min(pts[0].z, pts[1].z), z1 = Math.max(pts[0].z, pts[1].z);
+        addMesh([x0,.03,z0, x1,.03,z0, x1,.03,z1, x0,.03,z1], [0,1,2, 0,2,3], col, op * .2);
+        const c = [[x0,z0],[x1,z0],[x1,z1],[x0,z1],[x0,z0]].map(([x, z]) => new T.Vector3(x, 0, z));
+        ribbon(resample([c[0], c[1]]).concat(resample([c[1], c[2]]), resample([c[2], c[3]]), resample([c[3], c[4]])), .25, col, op, [1.2, .7]);
+      } else if (type === "lob"){
+        const a = pts[0], b = pts[pts.length-1], d = a.distanceTo(b);
+        const mid = a.clone().lerp(b, .5); mid.y = 2 * Math.min(9, 1.5 + d * .18);
+        const curve = new T.QuadraticBezierCurve3(a.clone().setY(.3), mid, b.clone().setY(.15));
+        const tube = new T.Mesh(new T.TubeGeometry(curve, 60, .1, 8),
+                                new T.MeshBasicMaterial({color:col, transparent:true, opacity:op}));
+        drawGroup.add(tube);
+        const ground = resample([a, b]);
+        ribbon(ground, .18, col, op * .35, [.5, .7]);                // its shadow on the grass
+        arrow(ground, col, op, 1.5);
+      } else {
+        let path = resample(pts);
+        if (type === "dribble") path = wavy(path);
+        const dash = type === "pass" ? [1.6, 1.0] : (type === "link" || type === "mark") ? [.3, .8] : null;
+        if (type === "shot"){
+          for (const o of [-.22, .22]) ribbon(path.map((p, i) => {
+            const a = path[Math.max(0, i-1)], b = path[Math.min(path.length-1, i+1)];
+            const L = Math.hypot(b.x - a.x, b.z - a.z) || 1;
+            return new T.Vector3(p.x - (b.z - a.z) / L * o, 0, p.z + (b.x - a.x) / L * o);
+          }), .16, col, op);
+        } else ribbon(path, .34, col, op, dash);
+        if (ARROWED.has(type)) arrow(path, col, op, type === "shot" ? 2 : 1.5);
+        if (type === "press") endBar(path, col, op, .9);
+        if (type === "line"){ endBar(path, col, op, .7); endBar(path.slice().reverse(), col, op, .7); }
+      }
+    }
+  }
+
+  /* ── cameras ── */
+  function lookAtBallYaw(){
+    const p = players.get(S.focus), tp = targets.get(S.focus);
+    if (!p || !tp) return;
+    const w = W(tp.x, tp.y), g = {position:{x:w.x, z:w.z}};
+    if (!ballTarget) return;
+    const b = {x:ballTarget.wx, z:ballTarget.wz};
+    if (Math.hypot(b.x - g.position.x, b.z - g.position.z) < 3.5){    // ball at his feet: face the goal he attacks
+      S.yaw = p.team === "red" ? Math.PI/2 : -Math.PI/2;
+      return;
+    }
+    S.yaw = Math.atan2(b.x - g.position.x, b.z - g.position.z);
+  }
+  function updateCam(dt){
+    const g = figs.get(S.focus);
+    const f = g ? g.position : {x:0, z:0};
+    if (S.mode === "orbit"){
+      const k = 1 - Math.exp(-dt * 6);
+      S.tx += (f.x - S.tx) * k; S.tz += (f.z - S.tz) * k;
+      const sp = Math.sin(S.phi);
+      cam.fov = 50;
+      cam.position.set(S.tx + S.r * sp * Math.sin(S.theta), S.ty + S.r * Math.cos(S.phi), S.tz + S.r * sp * Math.cos(S.theta));
+      cam.lookAt(S.tx, S.ty, S.tz);
+    } else {
+      const cp = Math.cos(S.pitch);
+      cam.fov = S.fov;
+      cam.position.set(f.x, 1.72, f.z);
+      cam.lookAt(f.x + Math.sin(S.yaw) * cp, 1.72 + Math.sin(S.pitch), f.z + Math.cos(S.yaw) * cp);
+    }
+    cam.updateProjectionMatrix();
+    if (g){ ring.position.x = g.position.x; ring.position.z = g.position.z; }
+    ring.visible = !!g && S.mode === "orbit";
+  }
+  function size(){
+    if (!R) return;
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    if (!w || !h) return;
+    R.setSize(w, h, false);
+    cam.aspect = w / h;
+    cam.updateProjectionMatrix();
+  }
+
+  /* ── focus, mode, labels ── */
+  function setFocus(id){
+    if (!players.has(id)) return;
+    S.focus = id;
+    const p = players.get(id);
+    const who = document.getElementById("v3dWho");
+    who.textContent = (p.team === "red" ? "Red " : "Blue ") + p.n + (p.name ? " · " + p.name : "") + " · " + (p.label || "");
+    who.style.background = TEAM_CSS[p.team];
+    if (S.mode === "eye"){ S.pitch = -0.06; lookAtBallYaw(); }
+  }
+  function pickFocus(){
+    const id = [lastPick, BALL.owner].find(i => i && players.has(i)) || players.keys().next().value;
+    if (id) setFocus(id);
+  }
+  function setMode(m){
+    S.mode = m;
+    for (const b of wrap.querySelectorAll(".v3d-seg button")) b.classList.toggle("on", b.dataset.mode === m);
+    document.getElementById("v3dHint").textContent = m === "orbit"
+      ? "Drag to circle around him · Scroll to zoom · Click any player to switch"
+      : "Drag to look around · Scroll to zoom in or out · Click any player to see through his eyes";
+    if (m === "eye"){ S.pitch = -0.06; S.fov = 72; lookAtBallYaw(); }
+  }
+  for (const b of wrap.querySelectorAll(".v3d-seg button")) b.addEventListener("click", () => setMode(b.dataset.mode));
+  function msg(t){ const m = document.getElementById("v3dMsg"); m.hidden = !t; m.textContent = t || ""; }
+
+  /* ── input: drag to look, scroll to zoom, click to switch player ── */
+  let drag = null;
+  cv.addEventListener("pointerdown", e => {
+    cv.setPointerCapture(e.pointerId);
+    drag = {x:e.clientX, y:e.clientY, moved:0};
+    cv.classList.add("grab");
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
+    if (S.mode === "orbit"){ S.theta -= dx * .006; S.phi = clamp(S.phi - dy * .005, .12, 1.45); }
+    else { const f = S.fov / 72; S.yaw += dx * .005 * f; S.pitch = clamp(S.pitch + dy * .004 * f, -1.2, .9); }
+  });
+  const end = e => {
+    if (!drag) return;
+    const click = drag.moved < 6;
+    drag = null; cv.classList.remove("grab");
+    if (!click || !R) return;
+    const r = cv.getBoundingClientRect();
+    ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), cam);
+    const objs = [];
+    for (const g of figs.values()) if (g.visible) for (const c of g.children) objs.push(c);
+    const hit = ray.intersectObjects(objs, false).find(h => h.object.userData.pid);
+    if (hit && hit.object.userData.pid !== S.focus) setFocus(hit.object.userData.pid);
+  };
+  cv.addEventListener("pointerup", end);
+  cv.addEventListener("pointercancel", () => { drag = null; cv.classList.remove("grab"); });
+  cv.addEventListener("wheel", e => {
+    e.preventDefault();
+    if (S.mode === "orbit") S.r = clamp(S.r * Math.exp(e.deltaY * .0012), 5, 100);
+    else S.fov = clamp(S.fov * Math.exp(e.deltaY * .0008), 25, 100);
+  }, {passive:false});
+  window.addEventListener("keydown", e => {
+    if (!S.open || e.key !== "Escape") return;
+    if (["INPUT", "TEXTAREA", "SELECT"].includes((document.activeElement || {}).tagName)) return;
+    e.preventDefault(); e.stopImmediatePropagation(); close3d();
+  }, true);
+
+  /* ── open / close / loop ── */
+  function loop(){
+    if (!S.open) return;
+    raf = requestAnimationFrame(loop);
+    const now = performance.now(), dt = Math.min(.1, (now - last) / 1000);
+    last = now;
+    if (frame++ % 6 === 0){
+      refreshTargets();
+      const k = shapesKey();
+      if (k !== drawKey){ drawKey = k; rebuildDrawings(); }
+    }
+    syncPlayers(dt);
+    syncBall(dt);
+    if (!figs.has(S.focus)) pickFocus();
+    updateCam(dt);
+    R.render(scene, cam);
+  }
+  async function open3d(){
+    S.open = true; wrap.hidden = false;
+    btn.classList.add("on"); btn.setAttribute("aria-pressed", "true");
+    msg("Loading 3D…");
+    try { T = T || await loadThree(); }
+    catch (e){ loading = null; msg("The 3D view could not load. It needs an internet connection the first time."); return; }
+    if (!S.open) return;
+    if (!R) build();
+    msg("");
+    refreshTargets();
+    pickFocus();
+    const tp = targets.get(S.focus);
+    if (tp){ const w = W(tp.x, tp.y); S.tx = w.x; S.tz = w.z; }
+    S.theta = 0; S.phi = .95; S.r = 26;
+    setMode(S.mode);
+    size();
+    drawKey = ""; frame = 0; last = performance.now();
+    cancelAnimationFrame(raf);
+    loop();
+  }
+  function close3d(){
+    S.open = false; wrap.hidden = true;
+    btn.classList.remove("on"); btn.setAttribute("aria-pressed", "false");
+    cancelAnimationFrame(raf);
+  }
+  btn.addEventListener("click", () => S.open ? close3d() : open3d());
+  document.getElementById("v3dClose").addEventListener("click", close3d);
+  window.__v3d = {open:open3d, close:close3d, setMode, setFocus, state:S};
 })();
 </script>
 </body>

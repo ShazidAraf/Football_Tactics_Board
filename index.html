@@ -1028,8 +1028,13 @@ body.tab-present #presentHint{display:block}
 .v3d-tool b{color:#ffd21e; font-weight:900}
 .toast{z-index:10060}
 /* Full screen: only the tool column and the pitch (with its step strip) */
-.fs-btn{display:inline-flex; align-items:center; gap:7px; font-weight:800}
-.fs-btn svg{width:15px; height:15px}
+.fs-btn{position:absolute; right:10px; bottom:10px; z-index:9050; display:inline-flex; align-items:center; gap:6px;
+  padding:7px 11px; border-radius:10px; font:800 12px/1 var(--body); cursor:pointer;
+  background:rgba(14,17,20,.78); color:#fff; border:1px solid rgba(255,255,255,.35); box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.fs-btn:hover{background:rgba(14,17,20,.95); border-color:#ffd21e; color:#ffd21e}
+.fs-btn svg{width:14px; height:14px}
+body.fs .fs-btn{display:none}                                       /* inside full screen, Exit full screen takes over */
+@media (max-width:640px){ .fs-btn{padding:6px; right:5px; bottom:5px} .fs-btn span{display:none} }   /* icon only on phones */
 body.fs{padding:0 !important; height:100dvh; overflow:hidden; display:block !important}
 body.fs .frame{padding:0 !important; border:0 !important; background:none !important; box-shadow:none !important; border-radius:0 !important}
 body.fs .board{border-radius:0 !important}
@@ -8522,7 +8527,7 @@ renderBall();
         return;
       }
     }
-    if (R && tool === "none" && hitBall(e) && startBallDrag(e)){ cancelHold(); drag = null; return; }   // grab the ball
+    if (R && tool === "none" && S.mode !== "eye" && hitBall(e) && startBallDrag(e)){ cancelHold(); drag = null; return; }   // grab the ball (not in Player's eyes)
     if ((e.ctrlKey || e.metaKey) && R){
       let pid = hitPlayer(e);
       if (!pid && S.mode === "orbit" && tool === "none") pid = S.focus;   // Ctrl + drag on the grass moves the selected player
@@ -8661,7 +8666,7 @@ renderBall();
     if (S.focus && !figs.has(S.focus)) clearFocus();
     updateCam(dt);
     const hp = hoverAt && !drag && !mover && !pen && !ballDrag ? hitPlayer(hoverAt) : null;
-    hoverBall = !!ballDrag || (!hp && !!hoverAt && !drag && !mover && !pen && tool === "none" && hitBall(hoverAt));
+    hoverBall = !!ballDrag || (!hp && !!hoverAt && !drag && !mover && !pen && tool === "none" && S.mode !== "eye" && hitBall(hoverAt));
     setHover(hp || (mover ? hoverPid : null));
     cv.classList.toggle("over", !!hoverPid || hoverBall);
     const tt = document.getElementById("v3dTool"), tn = TOOL_NAME[tool] || tool;
@@ -8743,11 +8748,11 @@ renderBall();
   var tools = document.getElementById("tools"), deck = document.getElementById("lbDeck");
   if (!rail || !frame || !stage) return;
   var btn = document.createElement("button");
-  btn.type = "button"; btn.className = "btn ghost fs-btn"; btn.id = "fsBtn"; btn.title = "Full screen: only the tools and the pitch";
-  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen';
-  var v3 = document.getElementById("v3dBtn"), sw = rail.querySelector(".show-wrap");
-  (v3 || sw).parentNode.insertBefore(btn, v3 || sw);
-  try { window.fitRail && window.fitRail(); } catch (e) {}
+  btn.type = "button"; btn.className = "fs-btn"; btn.id = "fsBtn"; btn.title = "Full screen: only the tools and the pitch";
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Full screen</span>';
+  btn.setAttribute("aria-label", "Full screen");
+  var boardEl = document.getElementById("board");
+  boardEl.appendChild(btn);                                          // bottom-right corner of the board
   var ctl = document.createElement("div");
   ctl.className = "fs-ctl";
   ctl.innerHTML = '<button type="button" id="fsTools">Show tools</button><button type="button" id="fsInsp" title="The panel with a player\'s name, shirt and ratings, opened by clicking him">Player panel</button><button type="button" id="fsExit">Exit full screen</button>';

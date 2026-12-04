@@ -1301,7 +1301,7 @@ body:not(.tab-chat) .guide{display:none}
 <body>
 <main class="stage">
 
-  <details class="guide" id="guide" open>
+  <details class="guide" id="guide">
     <summary><span class="g-q" aria-hidden="true">?</span>How to use<span class="g-fold" aria-hidden="true"></span></summary>
     <ul class="guide-list">
       <li><b class="k tac">Tactics</b> pick a lesson, press Play</li>
@@ -8731,7 +8731,7 @@ renderBall();
 (function(){
   var g = document.getElementById("guide");
   if (!g) return;
-  try { if (localStorage.getItem("ftb.guide") === "closed") g.open = false; } catch (e) {}
+  try { if (localStorage.getItem("ftb.guide") === "open") g.open = true; } catch (e) {}   // folded by default
   g.addEventListener("toggle", function(){ try { localStorage.setItem("ftb.guide", g.open ? "open" : "closed"); } catch (e) {} });
 })();
 </script>

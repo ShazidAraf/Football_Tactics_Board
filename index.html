@@ -315,7 +315,7 @@
     font-size:.62em; z-index:3;
   }
   /* a player you can click: yellow pointer and a yellow ring */
-  :root{--cur-pick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M4 2 L4 22 L9.5 17 L13 25 L16.5 23.5 L13 15.8 L20.5 15.8 Z' fill='%23ffd21e' stroke='%232a1600' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2, pointer}
+  :root{--cur-pick:pointer}                                /* a plain pointer; the ring on the player is the cue */
   .magnet::before{transition:transform .12s, box-shadow .12s}
   @media (hover:hover){
     .magnet:hover{cursor:var(--cur-pick)}
@@ -1023,6 +1023,9 @@ body.tab-present #presentHint{display:block}
 .v3d-cv{display:block; width:100%; height:100%; touch-action:none; cursor:grab}
 .v3d-cv.grab{cursor:grabbing}
 .v3d-cv.over{cursor:var(--cur-pick)}
+.v3d-tool{font:800 12px/1 var(--body); padding:8px 10px; border-radius:8px; background:#0e1114; color:#f0ece4; border:1px solid #4a4f56}
+.v3d-tool b{color:#ffd21e; font-weight:900}
+.toast{z-index:10060}
 .v3d-cv.ctrl{cursor:move}
 .v3d-cv.moving{cursor:grabbing}
 .v3d-hud{position:absolute; top:10px; left:10px; right:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; pointer-events:none}
@@ -7923,6 +7926,7 @@ renderBall();
     '<canvas class="v3d-cv" aria-label="3D view of the pitch"></canvas>' +
     '<div class="v3d-hud">' +
       '<span class="v3d-tag">3D</span><span class="v3d-who" id="v3dWho"></span>' +
+      '<span class="v3d-tool" id="v3dTool" title="Ctrl + drag (or press and hold on a phone) uses the tool picked on the left"></span>' +
       '<span class="v3d-seg" role="group" aria-label="Camera">' +
         '<button type="button" data-mode="orbit" class="on">Orbit</button>' +
         '<button type="button" data-mode="eye">Player\'s eyes</button>' +
@@ -8125,7 +8129,8 @@ renderBall();
   /* ── drawings: the same runs, passes and zones as the 2D board ── */
   function shapesKey(){
     try {
-      return userPhase + "#" + SHAPES.map(s => s.id + ":" + shPhase(s) + ":" + s.type + ":" + inkOf(s) + ":" +
+      const list = pen && drawing ? SHAPES.concat([drawing]) : SHAPES;
+      return userPhase + "#" + list.map(s => s.id + ":" + shPhase(s) + ":" + s.type + ":" + inkOf(s) + ":" +
         s.pts.map(q => q.x.toFixed(1) + "," + q.y.toFixed(1)).join(";")).join("|");
     } catch (e) { return "x"; }
   }
@@ -8208,7 +8213,7 @@ renderBall();
   }
   function rebuildDrawings(){
     for (const c of [...drawGroup.children]){ drawGroup.remove(c); c.geometry.dispose(); c.material.dispose(); }
-    for (const raw of SHAPES){
+    for (const raw of (pen && drawing ? SHAPES.concat([drawing]) : SHAPES)){
       const ph = shPhase(raw);
       if (ph > userPhase) continue;                                // future phases stay hidden, like 2D
       const op = ph < userPhase ? .2 : .95;
@@ -8268,7 +8273,7 @@ renderBall();
     const f = g ? g.position : {x:0, z:0};                         // nobody selected: the whole pitch, like a TV camera
     const mode = S.mode === "eye" && !g ? "orbit" : S.mode;        // eyes need a player: until one is clicked, orbit
     if (mode === "orbit"){
-      const k = mover ? 0 : 1 - Math.exp(-dt * 6);                 // hold still while a player is being dragged
+      const k = mover || pen ? 0 : 1 - Math.exp(-dt * 6);          // hold still while a player is dragged or a line drawn
       S.tx += (f.x - S.tx) * k; S.tz += (f.z - S.tz) * k;
       S.r += (S.rGoal - S.r) * (1 - Math.exp(-dt * 4));             // glide in when a player is picked
       const sp = Math.sin(S.phi);
@@ -8276,7 +8281,7 @@ renderBall();
       cam.position.set(S.tx + S.r * sp * Math.sin(S.theta), S.ty + S.r * Math.cos(S.phi), S.tz + S.r * sp * Math.cos(S.theta));
       cam.lookAt(S.tx, S.ty, S.tz);
     } else if (mode === "ball"){
-      const k = mover ? 0 : 1 - Math.exp(-dt * 5), b = ballMesh.position;
+      const k = mover || pen ? 0 : 1 - Math.exp(-dt * 5), b = ballMesh.position;
       S.bx += (b.x - S.bx) * k; S.bz += (b.z - S.bz) * k;
       const sp = Math.sin(S.bPhi);
       cam.fov = 55;
@@ -8326,18 +8331,19 @@ renderBall();
     who.textContent = S.mode === "eye" ? "Click a player to see through his eyes" : "No player selected";
     who.style.background = "#3b4148";
   }
+  const touchUI = !!(window.matchMedia && matchMedia("(hover: none) and (pointer: coarse)").matches);
   function setMode(m){
     S.mode = m;
     for (const b of wrap.querySelectorAll(".v3d-seg button")) b.classList.toggle("on", b.dataset.mode === m);
-    const touch = window.matchMedia && matchMedia("(hover: none) and (pointer: coarse)").matches;
+    const touch = touchUI;
     document.getElementById("v3dHint").textContent = touch
-      ? (m === "orbit" ? "Tap a player to select him · Drag to circle · Pinch to zoom · Hold a player, then drag, to move him"
-        : m === "eye" ? "Drag to look around · Pinch to zoom · Tap a player to see through his eyes · Hold a player to move him"
-        : "Follows the ball · Drag to circle · Pinch to zoom · Hold a player, then drag, to move him")
+      ? (m === "orbit" ? "Tap a player to select him · Drag to circle · Pinch to zoom · Hold + drag uses the tool on the left"
+        : m === "eye" ? "Drag to look around · Pinch to zoom · Tap a player to see through his eyes · Hold + drag uses the tool"
+        : "Follows the ball · Drag to circle · Pinch to zoom · Hold + drag uses the tool on the left")
       : m === "orbit"
-      ? "Click a player to select him · Drag to circle · Scroll to zoom · Ctrl + drag to move a player"
-      : m === "eye" ? "Drag to look around · Scroll to zoom · Click a player to see through his eyes · Ctrl + drag to move one"
-      : "Follows the ball · Drag to circle around it · Scroll to zoom · Ctrl + drag to move a player";
+      ? "Click a player to select him · Drag to circle · Scroll to zoom · Ctrl + drag uses the tool on the left"
+      : m === "eye" ? "Drag to look around · Scroll to zoom · Click a player to see through his eyes · Ctrl + drag uses the tool"
+      : "Follows the ball · Drag to circle around it · Scroll to zoom · Ctrl + drag uses the tool on the left";
     if (m === "eye"){ S.pitch = -0.06; S.fov = 72; lookAtBallYaw(); }
     if (m === "ball"){
       const p = ballWith && players.get(ballWith);                 // start behind the ball, facing the goal it is going toward
@@ -8375,6 +8381,47 @@ renderBall();
   let override = null;                                             // a later-step drag in progress: {pid, x, y}
 
   cv.addEventListener("contextmenu", e => e.preventDefault());    // Ctrl + click on a Mac must not open a menu
+  /* Ctrl + drag with a drawing tool picked (Run, Pass, Lob, Mark, Press, Zone…): the 3D view hands the
+     2D board the same pitch spots, so every 2D rule applies (ball carrier, receiver, opponent to press). */
+  let pen = false;
+  function feed2D(type, pos){
+    const r = board.getBoundingClientRect();
+    const ev = new PointerEvent(type, {bubbles:true, cancelable:true, pointerId:9001, pointerType:"mouse", isPrimary:true,
+      button:0, buttons:type === "pointerup" ? 0 : 1,
+      clientX:r.left + (M.L + pos.x * M.SX) / 100 * r.width, clientY:r.top + (M.T + pos.y * M.SY) / 100 * r.height});
+    capLayer.setPointerCapture = () => {};                         // the real pointer stays with the 3D view
+    try { capLayer.dispatchEvent(ev); } finally { delete capLayer.setPointerCapture; }
+  }
+  function penSpot(e){                                             // on a player: his spot. Otherwise: the grass under the pointer
+    const pid = hitPlayer(e), tp = pid && targets.get(pid);
+    if (tp) return {x:tp.x, y:tp.y};
+    const at = groundAt(e);
+    return at ? toPitchPct(at) : null;
+  }
+  function startPen(e){
+    const pos = penSpot(e);
+    if (!pos) return false;
+    feed2D("pointerdown", pos);
+    if (!drawing) return true;                                     // the 2D rules said no; its message shows
+    pen = true;
+    cv.classList.add("moving");
+    drawKey = ""; rebuildNow();
+    return true;
+  }
+  function endPen(e){
+    const pos = (e && penSpot(e)) || (drawing && drawing.pts[drawing.pts.length - 1]);
+    if (pos) feed2D("pointerup", pos);
+    pen = false; cv.classList.remove("moving");
+    if (drawing) drawing = null;
+    refreshTargets(); drawKey = ""; rebuildNow();
+  }
+  function rebuildNow(){ const k = shapesKey(); drawKey = k; rebuildDrawings(); }
+  const TOOL_NAME = {none:"Move", run:"Run", pass:"Pass", lob:"Lob", through:"Through", lobthrough:"Lob through",
+                     dribble:"Dribble", shot:"Shot", link:"Mark", press:"Press", zone:"Zone", edit:"Edit", erase:"Erase", line:"Line"};
+  function useTool(pid, e){                                        // what Ctrl + drag does right now
+    if (tool === "none") return startMove(pid, e);
+    return startPen(e);
+  }
   function startMove(pid, e){
     const g = pid && figs.get(pid), at = groundAt(e);
     if (!g || !at) return false;
@@ -8401,8 +8448,8 @@ renderBall();
     }
     if ((e.ctrlKey || e.metaKey) && R){
       let pid = hitPlayer(e);
-      if (!pid && S.mode === "orbit") pid = S.focus;               // Ctrl + drag on the grass moves the selected player
-      if (startMove(pid, e)) return;
+      if (!pid && S.mode === "orbit" && tool === "none") pid = S.focus;   // Ctrl + drag on the grass moves the selected player
+      if (useTool(pid, e)) return;
     }
     drag = {x:e.clientX, y:e.clientY, moved:0};
     cv.classList.add("grab");
@@ -8411,7 +8458,7 @@ renderBall();
       if (pid) holdTimer = setTimeout(() => {
         holdTimer = 0;
         if (!drag || drag.moved > 10) return;
-        if (startMove(pid, at)){ drag = null; cv.classList.remove("grab"); try { navigator.vibrate && navigator.vibrate(15); } catch (err) {} }
+        if (useTool(pid, at)){ drag = null; cv.classList.remove("grab"); try { navigator.vibrate && navigator.vibrate(15); } catch (err) {} }
       }, 450);
     }
   });
@@ -8432,6 +8479,11 @@ renderBall();
       if (S.mode === "orbit") S.r = S.rGoal = clamp(pinch.r * k, 5, 150);
       else if (S.mode === "ball") S.bR = clamp(pinch.bR * k, 2.5, 80);
       else S.fov = clamp(pinch.fov * k, 25, 100);
+      return;
+    }
+    if (pen){
+      const pos = penSpot(e);
+      if (pos){ feed2D("pointermove", pos); rebuildNow(); }
       return;
     }
     if (mover){
@@ -8480,6 +8532,7 @@ renderBall();
       touches.delete(e.pointerId);
       if (pinch){ if (!touches.size) pinch = null; return; }
     }
+    if (pen){ endPen(e); return; }
     if (mover){ endMove(); return; }
     if (!drag) return;
     const click = drag.moved < 6;
@@ -8493,6 +8546,7 @@ renderBall();
   cv.addEventListener("pointerup", end);
   cv.addEventListener("pointercancel", e => {
     cancelHold(); touches.delete(e.pointerId); if (!touches.size) pinch = null;
+    if (pen) endPen(null);
     if (mover) endMove(); drag = null; cv.classList.remove("grab");
   });
   const ctrlCursor = e => cv.classList.toggle("ctrl", S.open && (e.ctrlKey || e.metaKey));
@@ -8526,7 +8580,9 @@ renderBall();
     syncBall(dt);
     if (S.focus && !figs.has(S.focus)) clearFocus();
     updateCam(dt);
-    setHover(hoverAt && !drag && !mover ? hitPlayer(hoverAt) : (mover ? hoverPid : null));
+    setHover(hoverAt && !drag && !mover && !pen ? hitPlayer(hoverAt) : (mover ? hoverPid : null));
+    const tt = document.getElementById("v3dTool"), tn = TOOL_NAME[tool] || tool;
+    if (tt.dataset.t !== tn){ tt.dataset.t = tn; tt.innerHTML = (touchUI ? "Hold + drag: " : "Ctrl + drag: ") + "<b>" + tn + "</b>"; }
     const hg = hoverPid && figs.get(hoverPid);
     hoverRing.visible = !!hg && hg.visible && hoverPid !== S.focus;
     if (hg){

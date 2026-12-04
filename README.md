@@ -115,6 +115,10 @@ Heatmaps have a **Colours** choice (Auto, Red to Blue, Rainbow, Viridis, Inferno
 
 A short **How to use** list sits at the top of the Home tab: one line each for Tactics, Scenarios, Analysis, 3D View, drawing, moving players, and Export / Import. Press **Hide** to fold it to one line; the board remembers your choice.
 
+## Full screen
+
+Press **Full screen** in the top bar. The pitch fills the screen, with the step strip on top when a lesson or sequence is loaded. The tools and the player panel (name, shirt, ratings) start hidden: **Show tools** and **Player panel** in the bottom-right corner bring them back. **Exit full screen** or Esc returns to the normal page. On a phone, turn it sideways for a bigger pitch.
+
 ## 3D view
 
 Press **3D View** in the top bar. The board turns into a 3D pitch, with a wide view of the whole pitch and nobody selected. Click a player to select him. There are three cameras.

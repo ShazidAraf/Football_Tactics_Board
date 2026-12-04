@@ -1027,6 +1027,43 @@ body.tab-present #presentHint{display:block}
 .v3d-tool{font:800 12px/1 var(--body); padding:8px 10px; border-radius:8px; background:#0e1114; color:#f0ece4; border:1px solid #4a4f56}
 .v3d-tool b{color:#ffd21e; font-weight:900}
 .toast{z-index:10060}
+/* Full screen: only the tool column and the pitch (with its step strip) */
+.fs-btn{display:inline-flex; align-items:center; gap:7px; font-weight:800}
+.fs-btn svg{width:15px; height:15px}
+body.fs{padding:0 !important; height:100dvh; overflow:hidden; display:block !important}
+body.fs .frame{padding:0 !important; border:0 !important; background:none !important; box-shadow:none !important; border-radius:0 !important}
+body.fs .board{border-radius:0 !important}
+body.fs .lb-deck{margin:0 0 4px; border-radius:0 0 12px 12px; padding:4px 8px !important; gap:6px !important; flex-wrap:nowrap !important}
+body.fs .lb-deck .lb-step{padding:6px 8px; font-size:11px}
+body.fs .lb-deck .lb-nav{flex-wrap:nowrap !important; width:auto !important; gap:5px !important}
+body.fs .lb-deck .lb-nav > button{flex:none !important; padding:6px 10px !important; font-size:12px !important}
+body.fs .lb-deck .lb-time{flex:none !important; font-size:12px !important}
+body.fs .lb-deck .lb-time > span:first-child{display:none}
+body.fs .lb-deck .lb-time button{padding:5px 8px !important; font-size:13px !important}
+body.fs .lb-deck .lb-time input{width:34px; padding:4px 2px}
+body.fs:not(.fs-insp) .insp{display:none !important}            /* the player panel stays away unless asked for */
+body.fs .tabbar, body.fs .chat, body.fs .guide, body.fs .rail, body.fs .lesson-bar, body.fs .ana-bar,
+body.fs #heatPanel, body.fs #plotPanel, body.fs .playlog{display:none !important}
+body.fs .stage{max-width:none !important; width:100%; height:100%; margin:0; padding:0; display:grid !important;
+  grid-template-columns:auto minmax(0,1fr); grid-template-rows:minmax(0,1fr); grid-template-areas:"tools frame" !important; gap:8px; align-items:center}
+body.fs .tools{grid-area:tools; position:relative; top:0; max-height:100%; overflow-y:auto; align-self:center}
+body.fs .frame{grid-area:frame; justify-self:center; align-self:center; margin:0}
+body.fs.fs-notools .tools{display:none !important}
+body.fs.fs-notools .stage{grid-template-columns:minmax(0,1fr); grid-template-areas:"frame" !important}
+@media (max-width:900px){
+  body.fs .stage{grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); grid-template-areas:"tools" "frame" !important; align-items:start}
+  body.fs .tools{max-height:none; overflow-x:auto}
+  body.fs .frame{align-self:start}
+  body.fs.fs-notools .stage{grid-template-rows:minmax(0,1fr); grid-template-areas:"frame" !important}
+}
+.fs-ctl{position:fixed; bottom:8px; right:8px; z-index:10070; display:none; gap:5px; opacity:.88}
+.fs-ctl:hover{opacity:1}
+body.fs .fs-ctl{display:flex}
+.fs-ctl button.on{background:#ffd21e22; border-color:#ffd21e; color:#ffd21e}
+.fs-ctl button{font:800 12px/1 var(--body); padding:8px 11px; border-radius:10px; border:1px solid #4a4236; background:rgba(14,17,20,.88); color:#f0ece4; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.4)}
+.fs-ctl button:hover{background:#2a2f35}
+.fs-ctl #fsExit{background:#ffd21e; color:#2a1600; border-color:#a07f00}
+
 .v3d-cv.ctrl{cursor:move}
 .v3d-cv.moving{cursor:grabbing}
 .v3d-hud{position:absolute; top:10px; left:10px; right:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; pointer-events:none}
@@ -1548,7 +1585,6 @@ body:not(.tab-chat) .guide{display:none}
     <div class="playlog-col" data-team="blue"><h4 id="plHdBlue">Blue</h4><ol id="plBlue"></ol></div>
   </div>
 
-  <p class="hint">Open <b>Tactics</b> for step-by-step sequences: the built-in lessons and everything you import · try <b>Scenarios</b> for low blocks, presses and set pieces · in <b>MOVE</b> mode drag players and the ball; click a magnet to rate, sub or add a face · pick a <b>drawing tool</b> to sketch runs, passes and zones — click any drawing to reshape it, Esc steps back, Ctrl+Z undoes, Delete removes · <b>Export / Import</b> carry everything as JSON.</p>
 </main>
 
 <aside class="chat" aria-label="Board analyst">
@@ -8697,6 +8733,79 @@ renderBall();
   if (!g) return;
   try { if (localStorage.getItem("ftb.guide") === "closed") g.open = false; } catch (e) {}
   g.addEventListener("toggle", function(){ try { localStorage.setItem("ftb.guide", g.open ? "open" : "closed"); } catch (e) {} });
+})();
+</script>
+
+<script>
+/* Full screen: the tool column and the pitch only. Hide tools gives the pitch the whole width. */
+(function(){
+  var rail = document.querySelector(".rail"), frame = document.querySelector(".frame"), stage = document.querySelector(".stage");
+  var tools = document.getElementById("tools"), deck = document.getElementById("lbDeck");
+  if (!rail || !frame || !stage) return;
+  var btn = document.createElement("button");
+  btn.type = "button"; btn.className = "btn ghost fs-btn"; btn.id = "fsBtn"; btn.title = "Full screen: only the tools and the pitch";
+  btn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Full screen';
+  var v3 = document.getElementById("v3dBtn"), sw = rail.querySelector(".show-wrap");
+  (v3 || sw).parentNode.insertBefore(btn, v3 || sw);
+  try { window.fitRail && window.fitRail(); } catch (e) {}
+  var ctl = document.createElement("div");
+  ctl.className = "fs-ctl";
+  ctl.innerHTML = '<button type="button" id="fsTools">Show tools</button><button type="button" id="fsInsp" title="The panel with a player\'s name, shirt and ratings, opened by clicking him">Player panel</button><button type="button" id="fsExit">Exit full screen</button>';
+  document.body.appendChild(ctl);
+  var on = false;
+  function size(){
+    if (!on){ frame.style.width = ""; return; }
+    var st = stage.getBoundingClientRect(), gap = 8;
+    var availW = st.width, availH = window.innerHeight;
+    var tv = tools && getComputedStyle(tools).display !== "none";
+    if (tv){
+      var tr = tools.getBoundingClientRect();
+      if (tr.height > tr.width) availW -= tr.width + gap; else availH -= tr.height + gap;
+    }
+    var deckH = deck && !deck.hidden ? deck.offsetHeight + 6 : 0;
+    var w = Math.min(availW, (availH - deckH) * 1.391);             // as big as the screen allows, pitch kept in shape
+    frame.style.width = Math.max(240, Math.floor(w)) + "px";
+  }
+  function toolsLabel(){
+    var hid = document.body.classList.contains("fs-notools"), ins = document.body.classList.contains("fs-insp");
+    var t = document.getElementById("fsTools"), i = document.getElementById("fsInsp");
+    t.textContent = hid ? "Show tools" : "Hide tools"; t.classList.toggle("on", !hid);
+    i.textContent = ins ? "Hide player panel" : "Player panel"; i.classList.toggle("on", ins);
+  }
+  function enter(){
+    on = true;
+    document.body.classList.add("fs", "fs-notools");                 // tools and the player panel start hidden
+    document.body.classList.remove("fs-insp");
+    try { closeInspector(); } catch (e) {}
+    toolsLabel();
+    var el = document.documentElement;
+    try { if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen().catch(function(){}); } catch (e) {}
+    requestAnimationFrame(size); setTimeout(size, 250);
+    window.scrollTo(0, 0);
+  }
+  function exit(){
+    on = false;
+    document.body.classList.remove("fs", "fs-notools", "fs-insp");
+    frame.style.width = "";
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function(){}); } catch (e) {}
+  }
+  btn.addEventListener("click", enter);
+  document.getElementById("fsExit").addEventListener("click", exit);
+  document.getElementById("fsTools").addEventListener("click", function(){
+    document.body.classList.toggle("fs-notools");
+    toolsLabel(); requestAnimationFrame(size);
+  });
+  document.getElementById("fsInsp").addEventListener("click", function(){
+    var show = !document.body.classList.contains("fs-insp");
+    document.body.classList.toggle("fs-insp", show);
+    if (!show){ try { closeInspector(); } catch (e) {} }
+    toolsLabel();
+  });
+  document.addEventListener("fullscreenchange", function(){ if (!document.fullscreenElement && on) exit(); });  // Esc leaves both
+  window.addEventListener("resize", function(){ if (on) size(); });
+  if (window.ResizeObserver && deck) new ResizeObserver(function(){ if (on) size(); }).observe(deck);
+  if (window.MutationObserver && deck) new MutationObserver(function(){ if (on) requestAnimationFrame(size); }).observe(deck, {attributes:true, attributeFilter:["hidden"]});
+  window.__fs = {enter: enter, exit: exit};
 })();
 </script>
 </body>

@@ -426,6 +426,7 @@
     filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));
   }
   .ball svg{width:100%; height:100%; display:block}
+  @media (hover:hover){ .ball:hover{cursor:pointer; filter:drop-shadow(0 0 0 #ffd21e) drop-shadow(0 0 3px #ffd21e) drop-shadow(0 2px 3px rgba(0,0,0,.45))} }
   .ball.drag{transition:none; cursor:grabbing; z-index:70; transform:translate(-50%,-50%) scale(1.25)}
   .ball:focus-visible{outline:none}
   .ball:focus-visible::after{content:""; position:absolute; inset:-5px; border-radius:50%;
@@ -7958,6 +7959,7 @@ renderBall();
              yaw:Math.PI/2, pitch:-0.06, fov:72,                   // eyes
              bTheta:-Math.PI/2, bPhi:1.22, bR:11, bx:0, bz:0};      // ball
   let hoverRing = null, hoverPid = null, hoverAt = null;          // the player under the mouse
+  let ballHit = null, hoverBall = false, ballDrag = null;          // picking and dragging the ball
   let R, scene, cam, ray, ballMesh, ring, drawGroup, raf = 0, last = 0, frame = 0, drawKey = "";
   const figs = new Map();
   const TEAM_COL = {red:0xd83a3a, blue:0x2f63d9}, SHORTS = {red:0x6e1616, blue:0x142c66};
@@ -7992,6 +7994,8 @@ renderBall();
 
     ballMesh = new T.Mesh(new T.SphereGeometry(0.26, 24, 16), new T.MeshStandardMaterial({color:0xffffff, roughness:.45}));
     ballMesh.castShadow = true;
+    ballHit = new T.Mesh(new T.SphereGeometry(1.1, 12, 8), new T.MeshBasicMaterial());
+    ballHit.visible = false;                                       // never drawn, only used to pick the ball
     scene.add(ballMesh);
     ring = new T.Mesh(new T.RingGeometry(0.8, 1.12, 48),
                       new T.MeshBasicMaterial({color:0xffd21e, transparent:true, opacity:.95, depthWrite:false}));
@@ -8123,7 +8127,9 @@ renderBall();
   function syncBall(dt){
     const w = ballTarget ? {x:ballTarget.wx, z:ballTarget.wz} : {x:0, z:0}, k = 1 - Math.exp(-dt * 7), u = ballMesh.userData;
     if (u.x === undefined){ u.x = w.x; u.z = w.z; } else { u.x += (w.x - u.x) * k; u.z += (w.z - u.z) * k; }
+    if (ballDrag){ u.x = ballDrag.wx; u.z = ballDrag.wz; }          // in your hand while dragged
     ballMesh.position.set(u.x, 0.26, u.z);
+    ballHit.position.set(u.x, 0.6, u.z);
   }
 
   /* ── drawings: the same runs, passes and zones as the 2D board ── */
@@ -8364,6 +8370,40 @@ renderBall();
     ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1), cam);
     return ray;
   }
+  function hitBall(e){
+    if (!ballHit) return false;
+    rayAt(e);
+    ballHit.updateMatrixWorld();
+    return ray.intersectObject(ballHit, false).length > 0;
+  }
+  function startBallDrag(e){                                       // same as the 2D board: picking it up frees it
+    const at = groundAt(e);
+    if (!at) return false;
+    const b = ballMesh.position;
+    ballDrag = {off:{x:b.x - at.x, z:b.z - at.z}, wx:b.x, wz:b.z, moved:false};
+    cv.classList.add("moving");
+    return true;
+  }
+  function moveBallDrag(e){
+    const at = groundAt(e);
+    if (!at) return;
+    const w = {x:at.x + ballDrag.off.x, z:at.z + ballDrag.off.z}, pos = toPitchPct(w);
+    const back = W(pos.x, pos.y);
+    ballDrag.wx = back.x; ballDrag.wz = back.z; ballDrag.moved = true;
+    BALL.owner = null;
+    Object.assign(BALL, {x:pos.x, y:pos.y});
+    try { renderBall(); } catch (err) {}
+  }
+  function endBallDrag(){
+    const d = ballDrag;
+    ballDrag = null; cv.classList.remove("moving");
+    if (!d || !d.moved) return;
+    try {                                                          // snap to whoever it landed beside, as in 2D
+      const b = toBoard(BALL), near = nearestPlayer(b.x, b.y);
+      giveBall(near ? near.id : null);
+    } catch (err) {}
+    refreshTargets();
+  }
   function hitPlayer(e){
     rayAt(e);
     const objs = [];
@@ -8446,6 +8486,7 @@ renderBall();
         return;
       }
     }
+    if (R && tool === "none" && hitBall(e) && startBallDrag(e)){ cancelHold(); drag = null; return; }   // grab the ball
     if ((e.ctrlKey || e.metaKey) && R){
       let pid = hitPlayer(e);
       if (!pid && S.mode === "orbit" && tool === "none") pid = S.focus;   // Ctrl + drag on the grass moves the selected player
@@ -8481,6 +8522,7 @@ renderBall();
       else S.fov = clamp(pinch.fov * k, 25, 100);
       return;
     }
+    if (ballDrag){ moveBallDrag(e); return; }
     if (pen){
       const pos = penSpot(e);
       if (pos){ feed2D("pointermove", pos); rebuildNow(); }
@@ -8532,6 +8574,7 @@ renderBall();
       touches.delete(e.pointerId);
       if (pinch){ if (!touches.size) pinch = null; return; }
     }
+    if (ballDrag){ endBallDrag(); return; }
     if (pen){ endPen(e); return; }
     if (mover){ endMove(); return; }
     if (!drag) return;
@@ -8547,6 +8590,7 @@ renderBall();
   cv.addEventListener("pointercancel", e => {
     cancelHold(); touches.delete(e.pointerId); if (!touches.size) pinch = null;
     if (pen) endPen(null);
+    if (ballDrag) endBallDrag();
     if (mover) endMove(); drag = null; cv.classList.remove("grab");
   });
   const ctrlCursor = e => cv.classList.toggle("ctrl", S.open && (e.ctrlKey || e.metaKey));
@@ -8580,12 +8624,18 @@ renderBall();
     syncBall(dt);
     if (S.focus && !figs.has(S.focus)) clearFocus();
     updateCam(dt);
-    setHover(hoverAt && !drag && !mover && !pen ? hitPlayer(hoverAt) : (mover ? hoverPid : null));
+    const hp = hoverAt && !drag && !mover && !pen && !ballDrag ? hitPlayer(hoverAt) : null;
+    hoverBall = !!ballDrag || (!hp && !!hoverAt && !drag && !mover && !pen && tool === "none" && hitBall(hoverAt));
+    setHover(hp || (mover ? hoverPid : null));
+    cv.classList.toggle("over", !!hoverPid || hoverBall);
     const tt = document.getElementById("v3dTool"), tn = TOOL_NAME[tool] || tool;
     if (tt.dataset.t !== tn){ tt.dataset.t = tn; tt.innerHTML = (touchUI ? "Hold + drag: " : "Ctrl + drag: ") + "<b>" + tn + "</b>"; }
     const hg = hoverPid && figs.get(hoverPid);
-    hoverRing.visible = !!hg && hg.visible && hoverPid !== S.focus;
-    if (hg){
+    hoverRing.visible = (!!hg && hg.visible && hoverPid !== S.focus) || hoverBall;
+    if (hoverBall && !hg){
+      hoverRing.position.x = ballMesh.position.x; hoverRing.position.z = ballMesh.position.z;
+      hoverRing.scale.setScalar(clamp(cam.position.distanceTo(ballMesh.position) * .018, .6, 2));
+    } else if (hg){
       hoverRing.position.x = hg.position.x; hoverRing.position.z = hg.position.z;
       hoverRing.scale.setScalar(clamp(cam.position.distanceTo(hg.position) * .03, 1, 3));
     }
@@ -8631,7 +8681,12 @@ renderBall();
     const r = cv.getBoundingClientRect();
     return {x:r.left + (v.x + 1) / 2 * r.width, y:r.top + (1 - v.y) / 2 * r.height};
   }
-  window.__v3d = {open:open3d, close:close3d, setMode, setFocus, screenOf, state:S};
+  function ballScreen(){                                           // where the ball appears on screen (used by tests)
+    const v = ballMesh.position.clone(); v.project(cam);
+    const r = cv.getBoundingClientRect();
+    return {x:r.left + (v.x + 1) / 2 * r.width, y:r.top + (1 - v.y) / 2 * r.height};
+  }
+  window.__v3d = {open:open3d, close:close3d, setMode, setFocus, screenOf, ballScreen, state:S};
 })();
 </script>
 

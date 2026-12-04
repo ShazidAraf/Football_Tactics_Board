@@ -918,8 +918,9 @@ body.tab-present #presentHint{display:block}
 @media (min-width:901px){
   .stage{
     display:grid; grid-template-columns:96px minmax(0,1fr); gap:14px; align-items:start;
-    grid-template-areas:"rail rail" "tools frame" "tools lesson" "tools heatp" "tools plotp" "tools plog" "tools hint";
+    grid-template-areas:"guide guide" "rail rail" "tools frame" "tools lesson" "tools heatp" "tools plotp" "tools plog" "tools hint";
   }
+  .guide{grid-area:guide}
   .rail{grid-area:rail}
   .frame{grid-area:frame}
   #heatPanel{grid-area:heatp}
@@ -1231,21 +1232,17 @@ body:not(.tab-chat):not(.tab-board) #anaBar{display:none !important}
 .btn.feature:active{transform:translateY(2px); box-shadow:0 1px 0 #0c5a2e}
 .btn.feature::after{content:none; display:none; animation:none}
 
-/* How to use: a dropdown in the top bar */
-.howto-wrap{position:relative; display:inline-flex}
-body:not(.tab-chat) .howto-wrap{display:none}
-.howto-btn{display:inline-flex; align-items:center; gap:8px; padding:8px 13px; border-radius:11px; cursor:pointer;
-  background:#ffd21e; color:#2a1600; border:1px solid #a07f00; font:800 13px/1 var(--body);
-  box-shadow:0 3px 0 #8a6d00, 0 6px 12px rgba(0,0,0,.3)}
-.howto-btn:hover{filter:brightness(1.06)}
-.howto-btn .g-q{width:18px; height:18px; border-radius:50%; display:grid; place-items:center; background:#2a1600; color:#ffd21e; font:900 12px/1 var(--body)}
-.howto-btn .caret{font-size:10px; transition:transform .15s}
-.howto-btn[aria-expanded="true"] .caret{transform:rotate(180deg)}
-.howto-menu{position:absolute; top:calc(100% + 10px); left:0; z-index:10050; width:max-content; max-width:min(440px, calc(100vw - 24px));
-  background:#221e19; border:1px solid #4a4236; border-radius:14px; padding:12px 6px 6px; box-shadow:0 14px 34px rgba(0,0,0,.55)}
-.howto-menu[hidden]{display:none}
-.guide-list{margin:0; padding:0 14px 8px 30px; font:500 13.5px/1.35 var(--body); color:#d6cfc2}
-.guide-list li{margin:0 0 7px}
+/* How to use: short bullets at the top, folds to one line */
+.guide{background:#221e19; border:1px solid #3b342a; border-radius:14px; color:#f0ece4}
+body:not(.tab-chat) .guide{display:none}
+.guide > summary{list-style:none; cursor:pointer; display:flex; align-items:center; gap:9px; padding:9px 14px; font:800 14px/1.2 var(--body)}
+.guide > summary::-webkit-details-marker{display:none}
+.guide > summary .g-q{flex:none; width:22px; height:22px; border-radius:50%; display:grid; place-items:center; background:#ffd21e; color:#2a1600; font:900 13px/1 var(--body)}
+.guide > summary .g-fold{margin-left:auto; font:700 12px/1 var(--body); color:#c9c2b4; padding:5px 10px; border:1px solid #4a4236; border-radius:8px}
+.guide > summary .g-fold::after{content:"Hide"}
+.guide:not([open]) > summary .g-fold::after{content:"Show"}
+.guide-list{margin:0; padding:0 14px 11px 34px; columns:2 300px; column-gap:28px; font:500 13px/1.35 var(--body); color:#d6cfc2}
+.guide-list li{margin:0 0 5px; break-inside:avoid}
 .guide-list li::marker{color:#6f6656}
 .guide-list .k{font-weight:800; margin-right:6px}
 .k.tac{color:#f8a93a} .k.scen{color:#4fd585} .k.ana{color:#5cb6f2} .k.c3d{color:#f472c0} .k.cdraw{color:#ffd21e} .k.move{color:#ffffff} .k.io{color:#c9a8ff}
@@ -1253,7 +1250,10 @@ body:not(.tab-chat) .howto-wrap{display:none}
 </style>
 </head>
 <body>
-<div class="howto-menu" id="howtoMenu" role="dialog" aria-label="How to use" hidden>
+<main class="stage">
+
+  <details class="guide" id="guide" open>
+    <summary><span class="g-q" aria-hidden="true">?</span>How to use<span class="g-fold" aria-hidden="true"></span></summary>
     <ul class="guide-list">
       <li><b class="k tac">Tactics</b> pick a lesson, press Play</li>
       <li><b class="k scen">Scenarios</b> load a match situation</li>
@@ -1263,8 +1263,7 @@ body:not(.tab-chat) .howto-wrap{display:none}
       <li><b class="k move">Move</b> drag a player. Click one to edit him</li>
       <li><b class="k io">Export / Import</b> save or load a tactic file</li>
     </ul>
-</div>
-<main class="stage">
+  </details>
 
   <header class="rail" aria-label="Board controls">
     <div class="team" id="teamRed">
@@ -8438,7 +8437,6 @@ renderBall();
     const m = mover;
     mover = null; cv.classList.remove("moving");
     if (!m) return;
-    if (S.mode !== "ball" && m.pid !== S.focus) setFocus(m.pid);   // select him once he is let go
     if (!m.moved) return;
     const p = players.get(m.pid);
     if (m.phase > 1 && override && p){                             // same rule as a 2D drag in phase 2+
@@ -8550,26 +8548,12 @@ renderBall();
 </script>
 
 <script>
-/* How to use: a dropdown button in the top bar, closed until clicked */
+/* the How to use card remembers whether you folded it */
 (function(){
-  var menu = document.getElementById("howtoMenu"), tabs = document.querySelector(".tabbar .tb-tabs");
-  if (!menu || !tabs) return;
-  var wrap = document.createElement("span"); wrap.className = "howto-wrap";
-  var btn = document.createElement("button");
-  btn.type = "button"; btn.className = "howto-btn"; btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", "howtoMenu");
-  btn.innerHTML = '<span class="g-q" aria-hidden="true">?</span>How to use<span class="caret" aria-hidden="true">&#9660;</span>';
-  tabs.parentNode.insertBefore(wrap, tabs.nextSibling);
-  wrap.appendChild(btn); wrap.appendChild(menu);
-  function place(){                                   // keep the panel on screen on narrow phones
-    menu.style.left = "0px";
-    var r = menu.getBoundingClientRect(), over = r.right - (window.innerWidth - 12);
-    if (over > 0) menu.style.left = (-over) + "px";
-  }
-  function set(open){ menu.hidden = !open; btn.setAttribute("aria-expanded", open ? "true" : "false"); if (open) place(); }
-  btn.addEventListener("click", function(e){ e.stopPropagation(); set(menu.hidden); });
-  document.addEventListener("click", function(e){ if (!menu.hidden && !wrap.contains(e.target)) set(false); });
-  window.addEventListener("keydown", function(e){ if (e.key === "Escape" && !menu.hidden){ set(false); btn.focus(); } }, true);
-  window.addEventListener("resize", function(){ if (!menu.hidden) place(); });
+  var g = document.getElementById("guide");
+  if (!g) return;
+  try { if (localStorage.getItem("ftb.guide") === "closed") g.open = false; } catch (e) {}
+  g.addEventListener("toggle", function(){ try { localStorage.setItem("ftb.guide", g.open ? "open" : "closed"); } catch (e) {} });
 })();
 </script>
 </body>

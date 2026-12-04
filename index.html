@@ -314,6 +314,13 @@
     background:#16181b; box-shadow:0 1px 3px rgba(0,0,0,.5);
     font-size:.62em; z-index:3;
   }
+  /* a player you can click: yellow pointer and a yellow ring */
+  :root{--cur-pick:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cpath d='M4 2 L4 22 L9.5 17 L13 25 L16.5 23.5 L13 15.8 L20.5 15.8 Z' fill='%23ffd21e' stroke='%232a1600' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") 4 2, pointer}
+  .magnet::before{transition:transform .12s, box-shadow .12s}
+  @media (hover:hover){
+    .magnet:hover{cursor:var(--cur-pick)}
+    .magnet:hover::before{transform:scale(1.1); box-shadow:0 0 0 3px #ffd21e, 0 4px 10px rgba(0,0,0,.35)}
+  }
   .magnet.drag{transition:none; cursor:grabbing; z-index:60}
   .magnet.drag::before{transform:scale(1.14); box-shadow:0 6px 14px rgba(0,0,0,.32)}
   .magnet:focus-visible{outline:none}
@@ -1015,6 +1022,7 @@ body.tab-present #presentHint{display:block}
 .v3d::after{content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; box-shadow:inset 0 0 0 3px #ea3fa3, inset 0 0 18px rgba(234,63,163,.45)}
 .v3d-cv{display:block; width:100%; height:100%; touch-action:none; cursor:grab}
 .v3d-cv.grab{cursor:grabbing}
+.v3d-cv.over{cursor:var(--cur-pick)}
 .v3d-cv.ctrl{cursor:move}
 .v3d-cv.moving{cursor:grabbing}
 .v3d-hud{position:absolute; top:10px; left:10px; right:10px; display:flex; align-items:center; gap:8px; flex-wrap:wrap; pointer-events:none}
@@ -1258,7 +1266,7 @@ body:not(.tab-chat) .guide{display:none}
       <li><b class="k tac">Tactics</b> pick a lesson, press Play</li>
       <li><b class="k scen">Scenarios</b> load a match situation</li>
       <li><b class="k ana">Analysis</b> maps of space and shape</li>
-      <li><b class="k c3d">3D View</b> click a player first, then press it</li>
+      <li><b class="k c3d">3D View</b> press it, then click a player</li>
       <li><b class="k cdraw">Draw</b> pick a tool, drag from a player</li>
       <li><b class="k move">Move</b> drag a player. Click one to edit him</li>
       <li><b class="k io">Export / Import</b> save or load a tactic file</li>
@@ -7939,18 +7947,13 @@ renderBall();
   if (sw) sw.parentNode.insertBefore(btn, sw); else document.querySelector(".rail").appendChild(btn);
   try { window.fitRail && window.fitRail(); } catch (e) {}
 
-  let lastPick = null;                                             // the last magnet you clicked in 2D
-  board.addEventListener("pointerdown", e => {
-    const m = e.target.closest && e.target.closest(".magnet");
-    if (!m) return;
-    for (const p of players.values()) if (p.el === m){ lastPick = p.id; break; }
-  }, true);
 
   /* ── state ── */
   const S = {open:false, mode:"orbit", focus:null,
-             theta:0, phi:0.95, r:26, tx:0, ty:1, tz:0,             // orbit
+             theta:0, phi:0.95, r:26, rGoal:26, tx:0, ty:1, tz:0,   // orbit
              yaw:Math.PI/2, pitch:-0.06, fov:72,                   // eyes
              bTheta:-Math.PI/2, bPhi:1.22, bR:11, bx:0, bz:0};      // ball
+  let hoverRing = null, hoverPid = null, hoverAt = null;          // the player under the mouse
   let R, scene, cam, ray, ballMesh, ring, drawGroup, raf = 0, last = 0, frame = 0, drawKey = "";
   const figs = new Map();
   const TEAM_COL = {red:0xd83a3a, blue:0x2f63d9}, SHORTS = {red:0x6e1616, blue:0x142c66};
@@ -7990,6 +7993,10 @@ renderBall();
                       new T.MeshBasicMaterial({color:0xffd21e, transparent:true, opacity:.95, depthWrite:false}));
     ring.rotation.x = -Math.PI/2; ring.position.y = 0.05; ring.renderOrder = 3;
     scene.add(ring);
+    hoverRing = new T.Mesh(new T.RingGeometry(0.85, 1.05, 48),
+                           new T.MeshBasicMaterial({color:0xffffff, transparent:true, opacity:.9, depthWrite:false}));
+    hoverRing.rotation.x = -Math.PI/2; hoverRing.position.y = 0.06; hoverRing.renderOrder = 3; hoverRing.visible = false;
+    scene.add(hoverRing);
     drawGroup = new T.Group();
     scene.add(drawGroup);
     ray = new T.Raycaster();
@@ -8103,7 +8110,7 @@ renderBall();
       }
       g.visible = p.onPitch !== false && !(S.mode === "eye" && p.id === S.focus);   // in his eyes you are inside him
       const d = cam.position.distanceTo(g.position);
-      const s = clamp(d * 0.042, 0.75, 3.4);
+      const s = clamp(d * 0.042, 0.75, 3.4) * (p.id === hoverPid ? 1.35 : 1);   // the player under the mouse grows a little
       u.sprite.scale.set(s, s, 1);
       u.sprite.position.y = 2.15 + s * 0.45;
     }
@@ -8257,16 +8264,18 @@ renderBall();
     S.yaw = Math.atan2(b.x - g.position.x, b.z - g.position.z);
   }
   function updateCam(dt){
-    const g = figs.get(S.focus);
-    const f = g ? g.position : {x:0, z:0};
-    if (S.mode === "orbit"){
+    const g = S.focus ? figs.get(S.focus) : null;
+    const f = g ? g.position : {x:0, z:0};                         // nobody selected: the whole pitch, like a TV camera
+    const mode = S.mode === "eye" && !g ? "orbit" : S.mode;        // eyes need a player: until one is clicked, orbit
+    if (mode === "orbit"){
       const k = mover ? 0 : 1 - Math.exp(-dt * 6);                 // hold still while a player is being dragged
       S.tx += (f.x - S.tx) * k; S.tz += (f.z - S.tz) * k;
+      S.r += (S.rGoal - S.r) * (1 - Math.exp(-dt * 4));             // glide in when a player is picked
       const sp = Math.sin(S.phi);
       cam.fov = 50;
       cam.position.set(S.tx + S.r * sp * Math.sin(S.theta), S.ty + S.r * Math.cos(S.phi), S.tz + S.r * sp * Math.cos(S.theta));
       cam.lookAt(S.tx, S.ty, S.tz);
-    } else if (S.mode === "ball"){
+    } else if (mode === "ball"){
       const k = mover ? 0 : 1 - Math.exp(-dt * 5), b = ballMesh.position;
       S.bx += (b.x - S.bx) * k; S.bz += (b.z - S.bz) * k;
       const sp = Math.sin(S.bPhi);
@@ -8282,7 +8291,7 @@ renderBall();
     cam.updateProjectionMatrix();
     if (S.mode === "ball"){ ring.position.x = ballMesh.position.x; ring.position.z = ballMesh.position.z; ring.scale.setScalar(.55); }
     else if (g){ ring.position.x = g.position.x; ring.position.z = g.position.z; ring.scale.setScalar(1); }
-    ring.visible = S.mode === "ball" || (!!g && S.mode === "orbit");
+    ring.visible = S.mode === "ball" || (!!g && mode === "orbit");
   }
   function size(){
     if (!R) return;
@@ -8302,6 +8311,7 @@ renderBall();
   function setFocus(id){
     if (!players.has(id)) return;
     S.focus = id;
+    if (S.rGoal > 40) S.rGoal = 26;                                // from the wide view, move in close to him
     if (S.mode === "ball") return;
     const p = players.get(id);
     const who = document.getElementById("v3dWho");
@@ -8309,20 +8319,23 @@ renderBall();
     who.style.background = TEAM_CSS[p.team];
     if (S.mode === "eye"){ S.pitch = -0.06; lookAtBallYaw(); }
   }
-  function pickFocus(){
-    const id = [lastPick, BALL.owner].find(i => i && players.has(i)) || players.keys().next().value;
-    if (id) setFocus(id);
+  function clearFocus(){                                           // nobody is selected until you click a player
+    S.focus = null;
+    if (S.mode === "ball") return;
+    const who = document.getElementById("v3dWho");
+    who.textContent = S.mode === "eye" ? "Click a player to see through his eyes" : "No player selected";
+    who.style.background = "#3b4148";
   }
   function setMode(m){
     S.mode = m;
     for (const b of wrap.querySelectorAll(".v3d-seg button")) b.classList.toggle("on", b.dataset.mode === m);
     const touch = window.matchMedia && matchMedia("(hover: none) and (pointer: coarse)").matches;
     document.getElementById("v3dHint").textContent = touch
-      ? (m === "orbit" ? "Drag to circle · Pinch to zoom · Tap a player to switch · Hold a player, then drag, to move him"
+      ? (m === "orbit" ? "Tap a player to select him · Drag to circle · Pinch to zoom · Hold a player, then drag, to move him"
         : m === "eye" ? "Drag to look around · Pinch to zoom · Tap a player to see through his eyes · Hold a player to move him"
         : "Follows the ball · Drag to circle · Pinch to zoom · Hold a player, then drag, to move him")
       : m === "orbit"
-      ? "Drag to circle around him · Scroll to zoom · Click a player to switch · Ctrl + drag to move a player"
+      ? "Click a player to select him · Drag to circle · Scroll to zoom · Ctrl + drag to move a player"
       : m === "eye" ? "Drag to look around · Scroll to zoom · Click a player to see through his eyes · Ctrl + drag to move one"
       : "Follows the ball · Drag to circle around it · Scroll to zoom · Ctrl + drag to move a player";
     if (m === "eye"){ S.pitch = -0.06; S.fov = 72; lookAtBallYaw(); }
@@ -8333,6 +8346,7 @@ renderBall();
       S.bx = ballMesh.position.x; S.bz = ballMesh.position.z;
       ballLabel();
     } else if (S.focus) setFocus(S.focus);
+    else clearFocus();
   }
   for (const b of wrap.querySelectorAll(".v3d-seg button")) b.addEventListener("click", () => setMode(b.dataset.mode));
   function msg(t){ const m = document.getElementById("v3dMsg"); m.hidden = !t; m.textContent = t || ""; }
@@ -8401,12 +8415,21 @@ renderBall();
       }, 450);
     }
   });
+  function setHover(pid){                                          // brighten the player under the mouse, show a white ring
+    if (pid === hoverPid) return;
+    const glow = (id, on) => { const g = id && figs.get(id); if (g) for (const c of g.children) if (c.material && c.material.emissive) c.material.emissive.setHex(on ? 0x553300 : 0x000000); };
+    glow(hoverPid, false); glow(pid, true);
+    hoverPid = pid;
+    cv.classList.toggle("over", !!pid);
+  }
+  cv.addEventListener("pointerleave", () => { hoverAt = null; setHover(null); });
   cv.addEventListener("pointermove", e => {
+    if (e.pointerType !== "touch") hoverAt = {clientX:e.clientX, clientY:e.clientY};
     if (e.pointerType === "touch" && touches.has(e.pointerId)) touches.set(e.pointerId, {x:e.clientX, y:e.clientY});
     if (pinch){
       if (touches.size < 2) return;
       const [a, b] = [...touches.values()], k = pinch.d / Math.max(10, Math.hypot(a.x - b.x, a.y - b.y));
-      if (S.mode === "orbit") S.r = clamp(pinch.r * k, 5, 100);
+      if (S.mode === "orbit") S.r = S.rGoal = clamp(pinch.r * k, 5, 150);
       else if (S.mode === "ball") S.bR = clamp(pinch.bR * k, 2.5, 80);
       else S.fov = clamp(pinch.fov * k, 25, 100);
       return;
@@ -8478,7 +8501,7 @@ renderBall();
   window.addEventListener("blur", () => cv.classList.remove("ctrl"));
   cv.addEventListener("wheel", e => {
     e.preventDefault();
-    if (S.mode === "orbit") S.r = clamp(S.r * Math.exp(e.deltaY * .0012), 5, 100);
+    if (S.mode === "orbit") S.r = S.rGoal = clamp(S.r * Math.exp(e.deltaY * .0012), 5, 150);
     else if (S.mode === "ball") S.bR = clamp(S.bR * Math.exp(e.deltaY * .0012), 2.5, 80);
     else S.fov = clamp(S.fov * Math.exp(e.deltaY * .0008), 25, 100);
   }, {passive:false});
@@ -8501,8 +8524,15 @@ renderBall();
     }
     syncPlayers(dt);
     syncBall(dt);
-    if (!figs.has(S.focus)) pickFocus();
+    if (S.focus && !figs.has(S.focus)) clearFocus();
     updateCam(dt);
+    setHover(hoverAt && !drag && !mover ? hitPlayer(hoverAt) : (mover ? hoverPid : null));
+    const hg = hoverPid && figs.get(hoverPid);
+    hoverRing.visible = !!hg && hg.visible && hoverPid !== S.focus;
+    if (hg){
+      hoverRing.position.x = hg.position.x; hoverRing.position.z = hg.position.z;
+      hoverRing.scale.setScalar(clamp(cam.position.distanceTo(hg.position) * .03, 1, 3));
+    }
     R.render(scene, cam);
   }
   async function open3d(){
@@ -8515,14 +8545,15 @@ renderBall();
     if (!R) build();
     msg("");
     refreshTargets();
-    pickFocus();
-    const tp = targets.get(S.focus);
-    if (tp){ const w = W(tp.x, tp.y); S.tx = w.x; S.tz = w.z; }
-    S.theta = 0; S.phi = .95; S.r = 26;
+    if (S.mode === "eye") S.mode = "orbit";
+    size();
+    const fit = 60 / (Math.tan(25 * Math.PI / 180) * (cam.aspect || 1.4));   // far enough that both goals fit on screen
+    S.theta = 0; S.phi = .9; S.r = S.rGoal = clamp(fit, 75, 150); S.tx = 0; S.tz = 0;   // wide view of the whole pitch from the touchline
     if (ballTarget){                                               // the ball starts where it is, not where it was
       ballMesh.userData.x = ballTarget.wx; ballMesh.userData.z = ballTarget.wz;
       ballMesh.position.set(ballTarget.wx, .26, ballTarget.wz);
     }
+    S.focus = null;
     setMode(S.mode);
     size();
     drawKey = ""; frame = 0; last = performance.now();
@@ -8531,6 +8562,7 @@ renderBall();
   }
   function close3d(){
     S.open = false; wrap.hidden = true;
+    hoverAt = null; setHover(null);
     btn.classList.remove("on"); btn.setAttribute("aria-pressed", "false");
     cancelAnimationFrame(raf);
   }

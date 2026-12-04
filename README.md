@@ -117,11 +117,12 @@ A short **How to use** list sits at the top of the Home tab: one line each for T
 
 ## 3D view
 
-Click a player on the board, then press **3D** in the top bar. The board turns into a 3D pitch with that player at the centre. There are three cameras.
+Press **3D View** in the top bar. The board turns into a 3D pitch, with a wide view of the whole pitch and nobody selected. Click a player to select him. There are three cameras.
 
-- **Orbit**: the camera circles around him from above. Drag to circle, scroll to zoom.
+- **Orbit**: the camera circles around the selected player from above, or the whole pitch when nobody is selected. Drag to circle, scroll to zoom.
 - **Player's eyes**: you stand where he stands and look around. Drag to turn your head, scroll to zoom in or out.
 - **Ball**: the camera sits low behind the ball and follows it as it is passed. Drag to circle, scroll to zoom.
+- When the mouse is over a player, the cursor turns into a yellow pointer and he gets a ring, so you know a click will select him. The same happens on the 2D board.
 - Click any player in 3D to switch to him. Press **✕** or Esc to go back to 2D.
 - **Ctrl + drag** a player (Cmd on a Mac also works) to move him. At step 1 this changes the starting position. At a later step it records where he stands for that step only, like a drag on the 2D board.
 - **On a phone**: drag to look, pinch to zoom, tap a player to switch, and press and hold a player, then drag, to move him.

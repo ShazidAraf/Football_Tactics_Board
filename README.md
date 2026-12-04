@@ -113,7 +113,7 @@ Heatmaps have a **Colours** choice (Auto, Red to Blue, Rainbow, Viridis, Inferno
 
 ## How to use
 
-A **How to use the board** card sits at the top of the Home tab. It explains loading a tactic, Scenarios, Analysis, 3D View, drawing a move, moving players, and saving with Export and Import. Press **Hide** to fold it to one line; the board remembers your choice.
+A short **How to use** list sits at the top of the Home tab: one line each for Tactics, Scenarios, Analysis, 3D View, drawing, moving players, and Export / Import. Press **Hide** to fold it to one line; the board remembers your choice.
 
 ## 3D view
 

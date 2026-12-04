@@ -1232,24 +1232,20 @@ body:not(.tab-chat):not(.tab-board) #anaBar{display:none !important}
 .btn.feature:active{transform:translateY(2px); box-shadow:0 1px 0 #0c5a2e}
 .btn.feature::after{content:none; display:none; animation:none}
 
-/* How to use: a short guide at the top, folds to one line */
-.guide{background:#221e19; border:1px solid #3b342a; border-radius:16px; padding:0; color:#f0ece4}
+/* How to use: short bullets at the top, folds to one line */
+.guide{background:#221e19; border:1px solid #3b342a; border-radius:14px; color:#f0ece4}
 body:not(.tab-chat) .guide{display:none}
-.guide > summary{list-style:none; cursor:pointer; display:flex; align-items:center; gap:10px; padding:12px 16px; font:800 15px/1.2 var(--body)}
+.guide > summary{list-style:none; cursor:pointer; display:flex; align-items:center; gap:9px; padding:9px 14px; font:800 14px/1.2 var(--body)}
 .guide > summary::-webkit-details-marker{display:none}
-.guide > summary .g-q{flex:none; width:24px; height:24px; border-radius:50%; display:grid; place-items:center; background:#ffd21e; color:#2a1600; font:900 14px/1 var(--body)}
-.guide > summary .g-fold{margin-left:auto; font:700 12px/1 var(--body); color:#c9c2b4; padding:6px 10px; border:1px solid #4a4236; border-radius:8px}
+.guide > summary .g-q{flex:none; width:22px; height:22px; border-radius:50%; display:grid; place-items:center; background:#ffd21e; color:#2a1600; font:900 13px/1 var(--body)}
+.guide > summary .g-fold{margin-left:auto; font:700 12px/1 var(--body); color:#c9c2b4; padding:5px 10px; border:1px solid #4a4236; border-radius:8px}
 .guide > summary .g-fold::after{content:"Hide"}
 .guide:not([open]) > summary .g-fold::after{content:"Show"}
-.guide:not([open]) > summary{padding:9px 16px}
-.guide-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:8px; padding:0 14px 14px}
-.g-item{display:flex; gap:10px; align-items:flex-start; background:#171411; border:1px solid #332c23; border-radius:12px; padding:10px 12px}
-.g-item b{display:block; font:800 13px/1.2 var(--body); margin-bottom:3px}
-.g-item p{margin:0; font:500 12.5px/1.45 var(--body); color:#d6cfc2}
-.g-chip{flex:none; width:12px; height:12px; margin-top:3px; border-radius:4px}
-.g-chip.scen{background:#2fc46e} .g-chip.tac{background:#f59a1b} .g-chip.ana{background:#2e9be6}
-.g-chip.c3d{background:#ea3fa3} .g-chip.cdraw{background:#ffd21e} .g-chip.move{background:#f0ece4} .g-chip.io{background:linear-gradient(90deg,#7a2fd0 50%,#b8e04a 50%)}
-@media (max-width:640px){ .guide-grid{grid-template-columns:1fr} .guide > summary{font-size:14px} }
+.guide-list{margin:0; padding:0 14px 11px 34px; columns:2 300px; column-gap:28px; font:500 13px/1.35 var(--body); color:#d6cfc2}
+.guide-list li{margin:0 0 5px; break-inside:avoid}
+.guide-list li::marker{color:#6f6656}
+.guide-list .k{font-weight:800; margin-right:6px}
+.k.tac{color:#f8a93a} .k.scen{color:#4fd585} .k.ana{color:#5cb6f2} .k.c3d{color:#f472c0} .k.cdraw{color:#ffd21e} .k.move{color:#ffffff} .k.io{color:#c9a8ff}
 .tac-repo{flex:none; margin-left:8px; padding:3px 6px; border-radius:6px; font:800 9.5px/1 var(--body); letter-spacing:.08em; text-transform:uppercase; background:#2a2f36; color:#cfd6df; border:1px solid #4a525d}
 </style>
 </head>
@@ -1257,16 +1253,16 @@ body:not(.tab-chat) .guide{display:none}
 <main class="stage">
 
   <details class="guide" id="guide" open>
-    <summary><span class="g-q" aria-hidden="true">?</span>How to use the board<span class="g-fold" aria-hidden="true"></span></summary>
-    <div class="guide-grid">
-      <div class="g-item"><span class="g-chip tac"></span><div><b>Load a tactic</b><p>Press <b style="display:inline">Tactics</b> and open a lesson or a coach folder (Pep, Klopp, Flick). Then press Next or Play in the strip above the pitch to watch it step by step.</p></div></div>
-      <div class="g-item"><span class="g-chip scen"></span><div><b>Set up a situation</b><p>Press <b style="display:inline">Scenarios</b> for a ready match picture, such as a low block, a high press or a corner.</p></div></div>
-      <div class="g-item"><span class="g-chip ana"></span><div><b>Analyse the picture</b><p>Press <b style="display:inline">Analysis</b> to turn the board into a map: free space, who controls each zone, passing lanes, distances or team shape.</p></div></div>
-      <div class="g-item"><span class="g-chip c3d"></span><div><b>See it in 3D</b><p>Click a player, then press <b style="display:inline">3D View</b>. Circle around him, look through his eyes, or follow the ball.</p></div></div>
-      <div class="g-item"><span class="g-chip cdraw"></span><div><b>Draw a move</b><p>Pick Run, Pass, Lob or another tool, then drag from a player. With <b style="display:inline">Sequence</b> ticked you build it in steps: draw step 1, press Next, draw step 2.</p></div></div>
-      <div class="g-item"><span class="g-chip move"></span><div><b>Move and edit players</b><p>With Move selected, drag a player to a new spot. Click a player to rate him, swap him or add a face. Pick a formation or a real squad at the top.</p></div></div>
-      <div class="g-item"><span class="g-chip io"></span><div><b>Save and share</b><p><b style="display:inline">Export</b> saves the board as a file. <b style="display:inline">Import</b> loads a tactic file or a whole folder into Tactics.</p></div></div>
-    </div>
+    <summary><span class="g-q" aria-hidden="true">?</span>How to use<span class="g-fold" aria-hidden="true"></span></summary>
+    <ul class="guide-list">
+      <li><b class="k tac">Tactics</b> pick a lesson, press Play</li>
+      <li><b class="k scen">Scenarios</b> load a match situation</li>
+      <li><b class="k ana">Analysis</b> maps of space and shape</li>
+      <li><b class="k c3d">3D View</b> click a player first, then press it</li>
+      <li><b class="k cdraw">Draw</b> pick a tool, drag from a player</li>
+      <li><b class="k move">Move</b> drag a player. Click one to edit him</li>
+      <li><b class="k io">Export / Import</b> save or load a tactic file</li>
+    </ul>
   </details>
 
   <header class="rail" aria-label="Board controls">

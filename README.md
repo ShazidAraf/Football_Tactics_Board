@@ -111,6 +111,10 @@ The **Analysis** button sits next to **Tactics**. It analyses the picture on the
 
 Heatmaps have a **Colours** choice (Auto, Red to Blue, Rainbow, Viridis, Inferno, Greyscale). The analyst's heatmaps are drawn on the board the same way.
 
+## How to use
+
+A **How to use the board** card sits at the top of the Home tab. It explains loading a tactic, Scenarios, Analysis, 3D View, drawing a move, moving players, and saving with Export and Import. Press **Hide** to fold it to one line; the board remembers your choice.
+
 ## 3D view
 
 Click a player on the board, then press **3D** in the top bar. The board turns into a 3D pitch with that player at the centre. There are three cameras.
@@ -120,6 +124,7 @@ Click a player on the board, then press **3D** in the top bar. The board turns i
 - **Ball**: the camera sits low behind the ball and follows it as it is passed. Drag to circle, scroll to zoom.
 - Click any player in 3D to switch to him. Press **✕** or Esc to go back to 2D.
 - **Ctrl + drag** a player (Cmd on a Mac also works) to move him. At step 1 this changes the starting position. At a later step it records where he stands for that step only, like a drag on the 2D board.
+- **On a phone**: drag to look, pinch to zoom, tap a player to switch, and press and hold a player, then drag, to move him.
 - Back, Next and Play in the step strip still work, so the players move through the lesson in 3D.
 
 The 3D library (`vendor/three-lite.js`, a trimmed build of three.js, MIT licence in `vendor/three-LICENSE`) loads only when you first open 3D.

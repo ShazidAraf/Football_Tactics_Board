@@ -918,8 +918,9 @@ body.tab-present #presentHint{display:block}
 @media (min-width:901px){
   .stage{
     display:grid; grid-template-columns:96px minmax(0,1fr); gap:14px; align-items:start;
-    grid-template-areas:"rail rail" "tools frame" "tools lesson" "tools heatp" "tools plotp" "tools plog" "tools hint";
+    grid-template-areas:"guide guide" "rail rail" "tools frame" "tools lesson" "tools heatp" "tools plotp" "tools plog" "tools hint";
   }
+  .guide{grid-area:guide}
   .rail{grid-area:rail}
   .frame{grid-area:frame}
   #heatPanel{grid-area:heatp}
@@ -1059,6 +1060,18 @@ body.tab-present #presentHint{display:block}
 .lb-deck .lb-nav button{font-size:13px; padding:9px 14px}
 .lb-deck .lb-nav .lb-time button{padding:8px 11px; font-size:15px}
 .lb-deck .lb-time{font-size:13px}
+@media (max-width:640px){                                   /* phones: Back, Next, Play on one row, step time below */
+  .lb-deck{gap:8px; padding:9px 8px}
+  .lb-deck .lb-nav{flex-wrap:wrap; justify-content:center; gap:7px; width:100%}
+  .lb-deck .lb-nav > button{flex:1 1 0; min-width:0; padding:10px 8px; font-size:14px}
+  .lb-deck #lbPlay{order:1}
+  .lb-deck .lb-time{order:2; flex:1 1 100%; justify-content:center; font-size:13px}
+  .v3d-hud{top:8px; left:8px; right:8px; gap:6px}
+  .v3d-seg{margin-left:0; order:3; flex:1 1 100%; justify-content:space-between}
+  .v3d-seg button{flex:1; padding:8px 6px}
+  .v3d-x{margin-left:auto}
+  .v3d-hint{font-size:11px; white-space:normal; text-align:center; width:92%}
+}
 .lb-deck #lbPlay{background:#2fc46e; border-color:#1d7a45; color:#052a14}
 .lb-deck #lbPlay:hover{background:#4fd585}
 .lesson-bar{
@@ -1219,11 +1232,42 @@ body:not(.tab-chat):not(.tab-board) #anaBar{display:none !important}
 .btn.feature:active{transform:translateY(2px); box-shadow:0 1px 0 #0c5a2e}
 .btn.feature::after{content:none; display:none; animation:none}
 
+/* How to use: a short guide at the top, folds to one line */
+.guide{background:#221e19; border:1px solid #3b342a; border-radius:16px; padding:0; color:#f0ece4}
+body:not(.tab-chat) .guide{display:none}
+.guide > summary{list-style:none; cursor:pointer; display:flex; align-items:center; gap:10px; padding:12px 16px; font:800 15px/1.2 var(--body)}
+.guide > summary::-webkit-details-marker{display:none}
+.guide > summary .g-q{flex:none; width:24px; height:24px; border-radius:50%; display:grid; place-items:center; background:#ffd21e; color:#2a1600; font:900 14px/1 var(--body)}
+.guide > summary .g-fold{margin-left:auto; font:700 12px/1 var(--body); color:#c9c2b4; padding:6px 10px; border:1px solid #4a4236; border-radius:8px}
+.guide > summary .g-fold::after{content:"Hide"}
+.guide:not([open]) > summary .g-fold::after{content:"Show"}
+.guide:not([open]) > summary{padding:9px 16px}
+.guide-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:8px; padding:0 14px 14px}
+.g-item{display:flex; gap:10px; align-items:flex-start; background:#171411; border:1px solid #332c23; border-radius:12px; padding:10px 12px}
+.g-item b{display:block; font:800 13px/1.2 var(--body); margin-bottom:3px}
+.g-item p{margin:0; font:500 12.5px/1.45 var(--body); color:#d6cfc2}
+.g-chip{flex:none; width:12px; height:12px; margin-top:3px; border-radius:4px}
+.g-chip.scen{background:#2fc46e} .g-chip.tac{background:#f59a1b} .g-chip.ana{background:#2e9be6}
+.g-chip.c3d{background:#ea3fa3} .g-chip.cdraw{background:#ffd21e} .g-chip.move{background:#f0ece4} .g-chip.io{background:linear-gradient(90deg,#7a2fd0 50%,#b8e04a 50%)}
+@media (max-width:640px){ .guide-grid{grid-template-columns:1fr} .guide > summary{font-size:14px} }
 .tac-repo{flex:none; margin-left:8px; padding:3px 6px; border-radius:6px; font:800 9.5px/1 var(--body); letter-spacing:.08em; text-transform:uppercase; background:#2a2f36; color:#cfd6df; border:1px solid #4a525d}
 </style>
 </head>
 <body>
 <main class="stage">
+
+  <details class="guide" id="guide" open>
+    <summary><span class="g-q" aria-hidden="true">?</span>How to use the board<span class="g-fold" aria-hidden="true"></span></summary>
+    <div class="guide-grid">
+      <div class="g-item"><span class="g-chip tac"></span><div><b>Load a tactic</b><p>Press <b style="display:inline">Tactics</b> and open a lesson or a coach folder (Pep, Klopp, Flick). Then press Next or Play in the strip above the pitch to watch it step by step.</p></div></div>
+      <div class="g-item"><span class="g-chip scen"></span><div><b>Set up a situation</b><p>Press <b style="display:inline">Scenarios</b> for a ready match picture, such as a low block, a high press or a corner.</p></div></div>
+      <div class="g-item"><span class="g-chip ana"></span><div><b>Analyse the picture</b><p>Press <b style="display:inline">Analysis</b> to turn the board into a map: free space, who controls each zone, passing lanes, distances or team shape.</p></div></div>
+      <div class="g-item"><span class="g-chip c3d"></span><div><b>See it in 3D</b><p>Click a player, then press <b style="display:inline">3D View</b>. Circle around him, look through his eyes, or follow the ball.</p></div></div>
+      <div class="g-item"><span class="g-chip cdraw"></span><div><b>Draw a move</b><p>Pick Run, Pass, Lob or another tool, then drag from a player. With <b style="display:inline">Sequence</b> ticked you build it in steps: draw step 1, press Next, draw step 2.</p></div></div>
+      <div class="g-item"><span class="g-chip move"></span><div><b>Move and edit players</b><p>With Move selected, drag a player to a new spot. Click a player to rate him, swap him or add a face. Pick a formation or a real squad at the top.</p></div></div>
+      <div class="g-item"><span class="g-chip io"></span><div><b>Save and share</b><p><b style="display:inline">Export</b> saves the board as a file. <b style="display:inline">Import</b> loads a tactic file or a whole folder into Tactics.</p></div></div>
+    </div>
+  </details>
 
   <header class="rail" aria-label="Board controls">
     <div class="team" id="teamRed">
@@ -7845,7 +7889,8 @@ renderBall();
      Orbit         circle around the player from above
      Player's eyes stand where he stands and turn your head
      Ball          low behind the ball, following it as it moves
-   Ctrl (or Cmd) + drag moves a player, with the same rules as a 2D drag
+   Ctrl (or Cmd) + drag moves a player, with the same rules as a 2D drag.
+   On a phone: pinch to zoom, press and hold a player then drag to move him
    Reads the same state as the 2D board (players, BALL, SHAPES, userPhase),
    so it follows Back / Next / Play in the step strip. Three.js loads only
    when 3D is first opened: the repo copy first, the jsDelivr copy if that fails. */
@@ -8275,7 +8320,12 @@ renderBall();
   function setMode(m){
     S.mode = m;
     for (const b of wrap.querySelectorAll(".v3d-seg button")) b.classList.toggle("on", b.dataset.mode === m);
-    document.getElementById("v3dHint").textContent = m === "orbit"
+    const touch = window.matchMedia && matchMedia("(hover: none) and (pointer: coarse)").matches;
+    document.getElementById("v3dHint").textContent = touch
+      ? (m === "orbit" ? "Drag to circle · Pinch to zoom · Tap a player to switch · Hold a player, then drag, to move him"
+        : m === "eye" ? "Drag to look around · Pinch to zoom · Tap a player to see through his eyes · Hold a player to move him"
+        : "Follows the ball · Drag to circle · Pinch to zoom · Hold a player, then drag, to move him")
+      : m === "orbit"
       ? "Drag to circle around him · Scroll to zoom · Click a player to switch · Ctrl + drag to move a player"
       : m === "eye" ? "Drag to look around · Scroll to zoom · Click a player to see through his eyes · Ctrl + drag to move one"
       : "Follows the ball · Drag to circle around it · Scroll to zoom · Ctrl + drag to move a player";
@@ -8315,23 +8365,56 @@ renderBall();
   let override = null;                                             // a later-step drag in progress: {pid, x, y}
 
   cv.addEventListener("contextmenu", e => e.preventDefault());    // Ctrl + click on a Mac must not open a menu
+  function startMove(pid, e){
+    const g = pid && figs.get(pid), at = groundAt(e);
+    if (!g || !at) return false;
+    const p = players.get(pid);
+    mover = {pid, off:{x:g.position.x - at.x, z:g.position.z - at.z}, home:{x:p.x, y:p.y}, phase:userPhase, moved:false};
+    cv.classList.add("moving");
+    return true;
+  }
+  /* touch: one finger drags the view, two fingers pinch to zoom,
+     press and hold a player for half a second, then drag, to move him */
+  const touches = new Map();
+  let pinch = null, holdTimer = 0;
+  const cancelHold = () => { clearTimeout(holdTimer); holdTimer = 0; };
   cv.addEventListener("pointerdown", e => {
     cv.setPointerCapture(e.pointerId);
-    if ((e.ctrlKey || e.metaKey) && R){
-      let pid = hitPlayer(e);
-      if (!pid && S.mode === "orbit") pid = S.focus;               // Ctrl + drag on the grass moves the selected player
-      const g = pid && figs.get(pid), at = groundAt(e);
-      if (g && at){
-        const p = players.get(pid);
-        mover = {pid, off:{x:g.position.x - at.x, z:g.position.z - at.z}, home:{x:p.x, y:p.y}, phase:userPhase, moved:false};
-        cv.classList.add("moving");
+    if (e.pointerType === "touch"){
+      touches.set(e.pointerId, {x:e.clientX, y:e.clientY});
+      if (touches.size === 2){                                     // second finger: pinch, nothing else
+        cancelHold(); drag = null; if (mover) endMove();
+        const [a, b] = [...touches.values()];
+        pinch = {d:Math.hypot(a.x - b.x, a.y - b.y), r:S.r, bR:S.bR, fov:S.fov};
         return;
       }
     }
+    if ((e.ctrlKey || e.metaKey) && R){
+      let pid = hitPlayer(e);
+      if (!pid && S.mode === "orbit") pid = S.focus;               // Ctrl + drag on the grass moves the selected player
+      if (startMove(pid, e)) return;
+    }
     drag = {x:e.clientX, y:e.clientY, moved:0};
     cv.classList.add("grab");
+    if (e.pointerType === "touch" && R){
+      const pid = hitPlayer(e), at = {clientX:e.clientX, clientY:e.clientY};
+      if (pid) holdTimer = setTimeout(() => {
+        holdTimer = 0;
+        if (!drag || drag.moved > 10) return;
+        if (startMove(pid, at)){ drag = null; cv.classList.remove("grab"); try { navigator.vibrate && navigator.vibrate(15); } catch (err) {} }
+      }, 450);
+    }
   });
   cv.addEventListener("pointermove", e => {
+    if (e.pointerType === "touch" && touches.has(e.pointerId)) touches.set(e.pointerId, {x:e.clientX, y:e.clientY});
+    if (pinch){
+      if (touches.size < 2) return;
+      const [a, b] = [...touches.values()], k = pinch.d / Math.max(10, Math.hypot(a.x - b.x, a.y - b.y));
+      if (S.mode === "orbit") S.r = clamp(pinch.r * k, 5, 100);
+      else if (S.mode === "ball") S.bR = clamp(pinch.bR * k, 2.5, 80);
+      else S.fov = clamp(pinch.fov * k, 25, 100);
+      return;
+    }
     if (mover){
       const at = groundAt(e);
       if (!at) return;
@@ -8374,6 +8457,11 @@ renderBall();
     refreshTargets();
   }
   const end = e => {
+    cancelHold();
+    if (e.pointerType === "touch"){
+      touches.delete(e.pointerId);
+      if (pinch){ if (!touches.size) pinch = null; return; }
+    }
     if (mover){ endMove(); return; }
     if (!drag) return;
     const click = drag.moved < 6;
@@ -8385,7 +8473,10 @@ renderBall();
     if (pid !== S.focus) setFocus(pid);
   };
   cv.addEventListener("pointerup", end);
-  cv.addEventListener("pointercancel", () => { if (mover) endMove(); drag = null; cv.classList.remove("grab"); });
+  cv.addEventListener("pointercancel", e => {
+    cancelHold(); touches.delete(e.pointerId); if (!touches.size) pinch = null;
+    if (mover) endMove(); drag = null; cv.classList.remove("grab");
+  });
   const ctrlCursor = e => cv.classList.toggle("ctrl", S.open && (e.ctrlKey || e.metaKey));
   window.addEventListener("keydown", ctrlCursor);
   window.addEventListener("keyup", ctrlCursor);
@@ -8458,6 +8549,16 @@ renderBall();
     return {x:r.left + (v.x + 1) / 2 * r.width, y:r.top + (1 - v.y) / 2 * r.height};
   }
   window.__v3d = {open:open3d, close:close3d, setMode, setFocus, screenOf, state:S};
+})();
+</script>
+
+<script>
+/* the How to use card remembers whether you folded it */
+(function(){
+  var g = document.getElementById("guide");
+  if (!g) return;
+  try { if (localStorage.getItem("ftb.guide") === "closed") g.open = false; } catch (e) {}
+  g.addEventListener("toggle", function(){ try { localStorage.setItem("ftb.guide", g.open ? "open" : "closed"); } catch (e) {} });
 })();
 </script>
 </body>

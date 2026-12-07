@@ -1052,17 +1052,15 @@ body.fs .lb-deck .lb-time input{width:34px; padding:4px 2px}
 body.fs:not(.fs-insp) .insp{display:none !important}            /* the player panel stays away unless asked for */
 body.fs .tabbar, body.fs .chat, body.fs .guide, body.fs .rail, body.fs .lesson-bar, body.fs .ana-bar,
 body.fs #heatPanel, body.fs #plotPanel, body.fs .playlog{display:none !important}
+/* the board is locked: the tools float over its left edge instead of pushing it */
 body.fs .stage{max-width:none !important; width:100%; height:100%; margin:0; padding:0; display:grid !important;
-  grid-template-columns:auto minmax(0,1fr); grid-template-rows:minmax(0,1fr); grid-template-areas:"tools frame" !important; gap:8px; align-items:center}
-body.fs .tools{grid-area:tools; position:relative; top:0; max-height:100%; overflow-y:auto; align-self:center}
+  grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); grid-template-areas:"frame" !important; align-items:center}
 body.fs .frame{grid-area:frame; justify-self:center; align-self:center; margin:0}
+body.fs .tools{position:fixed !important; left:8px; top:50%; transform:translateY(-50%); z-index:10065; margin:0;
+  max-height:calc(100dvh - 16px); overflow-y:auto; background:rgba(20,18,15,.94); border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,.55)}
 body.fs.fs-notools .tools{display:none !important}
-body.fs.fs-notools .stage{grid-template-columns:minmax(0,1fr); grid-template-areas:"frame" !important}
 @media (max-width:900px){
-  body.fs .stage{grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); grid-template-areas:"tools" "frame" !important; align-items:start}
-  body.fs .tools{max-height:none; overflow-x:auto}
-  body.fs .frame{align-self:start}
-  body.fs.fs-notools .stage{grid-template-rows:minmax(0,1fr); grid-template-areas:"frame" !important}
+  body.fs .tools{top:8px; right:8px; transform:none; max-height:none; overflow-x:auto}
 }
 .fs-ctl{position:fixed; bottom:8px; right:8px; z-index:10070; display:none; gap:5px; opacity:.88}
 .fs-ctl:hover{opacity:1}
@@ -8765,11 +8763,6 @@ renderBall();
     if (!on){ frame.style.width = ""; return; }
     var st = stage.getBoundingClientRect(), gap = 8;
     var availW = st.width, availH = window.innerHeight;
-    var tv = tools && getComputedStyle(tools).display !== "none";
-    if (tv){
-      var tr = tools.getBoundingClientRect();
-      if (tr.height > tr.width) availW -= tr.width + gap; else availH -= tr.height + gap;
-    }
     var deckH = deck && !deck.hidden ? deck.offsetHeight + 6 : 0;
     var w = Math.min(availW, (availH - deckH) * 1.391);             // as big as the screen allows, pitch kept in shape
     frame.style.width = Math.max(240, Math.floor(w)) + "px";

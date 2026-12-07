@@ -1,0 +1,759 @@
+{
+ "app": "football-tactics-board",
+ "exportedAt": "2026-12-06T19:00:00.000Z",
+ "coordinates": {
+  "space": "pitch-percent",
+  "x": "0 = left goal line, 100 = right goal line",
+  "y": "0 = top touchline, 100 = bottom touchline",
+  "note": "0–100 spans the pitch; values just outside sit on the board margin"
+ },
+ "ratingScale": {
+  "min": 0,
+  "max": 100,
+  "attributes": [
+   "pace",
+   "stamina",
+   "composure",
+   "positioning",
+   "strength",
+   "aerial",
+   "passing",
+   "dribbling",
+   "finishing"
+  ]
+ },
+ "notation": {
+  "run": "solid arrow — movement without the ball",
+  "pass": "dashed arrow — pass along the ground",
+  "lob": "arced long-short dashed arrow — lofted or long pass through the air",
+  "dribble": "wavy arrow — carrying the ball",
+  "shot": "double-line arrow — strike at goal",
+  "hold": "arrow with end bar — move here and hold",
+  "press": "line of chevrons ending in a bar — a player closing down an opponent",
+  "link": "dotted line — marking job or passing lane",
+  "zone": "shaded rectangle — space to attack, press or protect",
+  "line": "barred line — defensive height or offside line"
+ },
+ "teams": {
+  "red": {
+   "formation": "custom",
+   "squad": null,
+   "attacking": "right",
+   "players": [
+    {
+     "id": "red-1",
+     "number": 1,
+     "name": "",
+     "role": "GK",
+     "position": null,
+     "face": null,
+     "x": 10,
+     "y": 50,
+     "onPitch": true,
+     "overall": 50,
+     "ratings": {
+      "pace": 50,
+      "stamina": 50,
+      "composure": 50,
+      "positioning": 50,
+      "strength": 50,
+      "aerial": 50,
+      "passing": 50,
+      "dribbling": 50,
+      "finishing": 50
+     }
+    },
+    {
+     "id": "red-2",
+     "number": 3,
+     "name": "",
+     "role": "LB",
+     "position": null,
+     "face": null,
+     "x": 48,
+     "y": 22,
+     "onPitch": true,
+     "overall": 50,
+     "ratings": {
+      "pace": 50,
+      "stamina": 50,
+      "composure": 50,
+      "positioning": 50,
+      "strength": 50,
+      "aerial": 50,
+      "passing": 50,
+      "dribbling": 50,
+      "finishing": 50
+     }
+    },
+    {
+     "id": "red-3",
+     "number": 5,
+     "name": "",
+     "role": "LCB",
+     "position": null,
+     "face": null,
+     "x": 36,
+     "y": 40,
+     "onPitch": true,
+     "overall": 50,
+     "ratings": {
+      "pace": 50,
+      "stamina": 50,
+      "composure": 50,
+      "positioning": 50,
+      "strength": 50,
+      "aerial": 50,
+      "passing": 50,
+      "dribbling": 50,
+      "finishing": 50
+     }
+    },
+    {
+     "id": "red-4",
+     "number": 4,
+     "name": "",
+     "role": "RCB",
+     "position": null,
+     "face": null,
+     "x": 36,
+     "y": 60,
+     "onPitch": true,
+     "overall": 50,
+     "ratings": {
+      "pace": 50,
+      "stamina": 50,
+      "composure": 50,
+      "positioning": 50,
+      "strength": 50,
+      "aerial": 50,
+      "passing": 50,
+      "dribbling": 50,
+      "finishing": 50
+     }
+    },
+    {
+     "id": "red-5",
+     "number": 2,
+     "name": "",
+     "role": "RB",
+     "position": null,
+     "face": null,
+     "x": 62,
+     "y": 84,
+     "onPitch": true,
+     "overall": 50,
+     "ratings": {
+      "pace": 50,
+      "stamina": 50,
+      "composure": 50,
+      "positioning": 50,
+      "strength": 50,
+      "aerial": 50,
+      "passing": 50,
+      "dribbling": 50,
+      "finishing": 50
+     }
+    },
+    {
+     "id": "red-6",
+     "number": 6,
+     "name": "",
+     "role": "DM",
+     "position": null,
+     "face": null,
+     "x": 52,
+     "y": 50,
+     "onPitch": true,
+     "overall": 50,
+     "ratings": {
+      "pace": 50,
+      "stamina": 50,
+      "composure": 50,
+      "positioning": 50,
+      "strength": 50,
+      "aerial": 50,
+      "passing": 50,
+      "dribbling": 50,
+      "finishing": 50
+     }
+    },
+    {
+     "id": "red-7",
+     "number": 10,
+     "name": "",
+     "role": "LCM",
+     "position": null,
+     "face": null,
+     "x": 70,
+     "y": 34,
+     "onPitch": true,
+     "overall": 50,
+     "ratings": {
+      "pace": 50,
+      "stamina": 50,
+      "composure": 50,
+      "positioning": 50,
+      "strength": 50,
+      "aerial": 50,
+      "passing": 50,
+      "dribbling": 50,
+      "finishing": 50
+     }
+    },
+    {
+     "id": "red-8",
+     "number": 8,
+     "name": "",
+     "role": "RCM",
+     "position": null,
+     "face": null,
+     "x": 70,
+     "y": 66,
+     "onPitch": true,
+     "overall": 50,
+     "ratings": {
+      "pace": 50,
+      "stamina": 50,
+      "composure": 50,
+      "positioning": 50,
+      "strength": 50,
+      "aerial": 50,
+      "passing": 50,
+      "dribbling": 50,
+      "finishing": 50
+     }
+    },
+    {
+     "id": "red-9",
+     "number": 11,
+     "name": "",
+     "role": "LW",
+     "position": null,
+     "face": null,
+     "x": 80,
+     "y": 10,
+     "onPitch": true,
+     "overall": 50,
+     "ratings": {
+      "pace": 50,
+      "stamina": 50,
+      "composure": 50,
+      "positioning": 50,
+      "strength": 50,
+      "aerial": 50,
+      "passing": 50,
+      "dribbling": 50,
+      "finishing": 50
+     }
+    },
+    {
+     "id": "red-10",
+     "number": 9,
+     "name": "",
+     "role": "ST",
+     "position": null,
+     "face": null,
+     "x": 82,
+     "y": 46,
+     "onPitch": true,
+     "overall": 50,
+     "ratings": {
+      "pace": 50,
+      "stamina": 50,
+      "composure": 50,
+      "positioning": 50,
+      "strength": 50,
+      "aerial": 50,
+      "passing": 50,
+      "dribbling": 50,
+      "finishing": 50
+     }
+    },
+    {
+     "id": "red-11",
+     "number": 7,
+     "name": "",
+     "role": "RW",
+     "position": null,
+     "face": null,
+     "x": 80,
+     "y": 92,
+     "onPitch": true,
+     "overall": 50,
+     "ratings": {
+      "pace": 50,
+      "stamina": 50,
+      "composure": 50,
+      "positioning": 50,
+      "strength": 50,
+      "aerial": 50,
+      "passing": 50,
+      "dribbling": 50,
+      "finishing": 50
+     }
+    }
+   ]
+  },
+  "blue": {
+   "formation": "custom",
+   "squad": null,
+   "attacking": "left",
+   "players": [
+    {
+     "id": "blue-1",
+     "number": 1,
+     "name": "",
+     "role": "GK",
+     "position": null,
+     "face": null,
+     "x": 96,
+     "y": 50,
+     "onPitch": true,
+     "overall": 50,
+     "ratings": {
+      "pace": 50,
+      "stamina": 50,
+      "composure": 50,
+      "positioning": 50,
+      "strength": 50,
+      "aerial": 50,
+      "passing": 50,
+      "dribbling": 50,
+      "finishing": 50
+     }
+    },
+    {
+     "id": "blue-2",
+     "number": 2,
+     "name": "",
+     "role": "RB",
+     "position": null,
+     "face": null,
+     "x": 84,
+     "y": 18,
+     "onPitch": true,
+     "overall": 50,
+     "ratings": {
+      "pace": 50,
+      "stamina": 50,
+      "composure": 50,
+      "positioning": 50,
+      "strength": 50,
+      "aerial": 50,
+      "passing": 50,
+      "dribbling": 50,
+      "finishing": 50
+     }
+    },
+    {
+     "id": "blue-3",
+     "number": 4,
+     "name": "",
+     "role": "RCB",
+     "position": null,
+     "face": null,
+     "x": 86,
+     "y": 40,
+     "onPitch": true,
+     "overall": 50,
+     "ratings": {
+      "pace": 50,
+      "stamina": 50,
+      "composure": 50,
+      "positioning": 50,
+      "strength": 50,
+      "aerial": 50,
+      "passing": 50,
+      "dribbling": 50,
+      "finishing": 50
+     }
+    },
+    {
+     "id": "blue-4",
+     "number": 5,
+     "name": "",
+     "role": "LCB",
+     "position": null,
+     "face": null,
+     "x": 86,
+     "y": 58,
+     "onPitch": true,
+     "overall": 50,
+     "ratings": {
+      "pace": 50,
+      "stamina": 50,
+      "composure": 50,
+      "positioning": 50,
+      "strength": 50,
+      "aerial": 50,
+      "passing": 50,
+      "dribbling": 50,
+      "finishing": 50
+     }
+    },
+    {
+     "id": "blue-5",
+     "number": 3,
+     "name": "",
+     "role": "LB",
+     "position": null,
+     "face": null,
+     "x": 86,
+     "y": 82,
+     "onPitch": true,
+     "overall": 50,
+     "ratings": {
+      "pace": 50,
+      "stamina": 50,
+      "composure": 50,
+      "positioning": 50,
+      "strength": 50,
+      "aerial": 50,
+      "passing": 50,
+      "dribbling": 50,
+      "finishing": 50
+     }
+    },
+    {
+     "id": "blue-6",
+     "number": 6,
+     "name": "",
+     "role": "DM",
+     "position": null,
+     "face": null,
+     "x": 74,
+     "y": 44,
+     "onPitch": true,
+     "overall": 50,
+     "ratings": {
+      "pace": 50,
+      "stamina": 50,
+      "composure": 50,
+      "positioning": 50,
+      "strength": 50,
+      "aerial": 50,
+      "passing": 50,
+      "dribbling": 50,
+      "finishing": 50
+     }
+    },
+    {
+     "id": "blue-7",
+     "number": 8,
+     "name": "",
+     "role": "DM",
+     "position": null,
+     "face": null,
+     "x": 74,
+     "y": 60,
+     "onPitch": true,
+     "overall": 50,
+     "ratings": {
+      "pace": 50,
+      "stamina": 50,
+      "composure": 50,
+      "positioning": 50,
+      "strength": 50,
+      "aerial": 50,
+      "passing": 50,
+      "dribbling": 50,
+      "finishing": 50
+     }
+    },
+    {
+     "id": "blue-8",
+     "number": 7,
+     "name": "",
+     "role": "RM",
+     "position": null,
+     "face": null,
+     "x": 66,
+     "y": 20,
+     "onPitch": true,
+     "overall": 50,
+     "ratings": {
+      "pace": 50,
+      "stamina": 50,
+      "composure": 50,
+      "positioning": 50,
+      "strength": 50,
+      "aerial": 50,
+      "passing": 50,
+      "dribbling": 50,
+      "finishing": 50
+     }
+    },
+    {
+     "id": "blue-9",
+     "number": 10,
+     "name": "",
+     "role": "AM",
+     "position": null,
+     "face": null,
+     "x": 62,
+     "y": 50,
+     "onPitch": true,
+     "overall": 50,
+     "ratings": {
+      "pace": 50,
+      "stamina": 50,
+      "composure": 50,
+      "positioning": 50,
+      "strength": 50,
+      "aerial": 50,
+      "passing": 50,
+      "dribbling": 50,
+      "finishing": 50
+     }
+    },
+    {
+     "id": "blue-10",
+     "number": 11,
+     "name": "",
+     "role": "LM",
+     "position": null,
+     "face": null,
+     "x": 70,
+     "y": 84,
+     "onPitch": true,
+     "overall": 50,
+     "ratings": {
+      "pace": 50,
+      "stamina": 50,
+      "composure": 50,
+      "positioning": 50,
+      "strength": 50,
+      "aerial": 50,
+      "passing": 50,
+      "dribbling": 50,
+      "finishing": 50
+     }
+    },
+    {
+     "id": "blue-11",
+     "number": 9,
+     "name": "",
+     "role": "ST",
+     "position": null,
+     "face": null,
+     "x": 54,
+     "y": 50,
+     "onPitch": true,
+     "overall": 50,
+     "ratings": {
+      "pace": 50,
+      "stamina": 50,
+      "composure": 50,
+      "positioning": 50,
+      "strength": 50,
+      "aerial": 50,
+      "passing": 50,
+      "dribbling": 50,
+      "finishing": 50
+     }
+    }
+   ]
+  }
+ },
+ "bench": {
+  "red": [],
+  "blue": []
+ },
+ "ball": {
+  "x": 70,
+  "y": 66,
+  "owner": "red-8",
+  "inPossession": true
+ },
+ "drawings": [
+  {
+   "id": "s1",
+   "type": "pass",
+   "sequence": 1,
+   "ink": "team",
+   "phase": 1,
+   "team": "red",
+   "mover": null,
+   "points": [
+    {
+     "x": 70,
+     "y": 66
+    },
+    {
+     "x": 80,
+     "y": 92
+    }
+   ]
+  },
+  {
+   "id": "s2",
+   "type": "run",
+   "sequence": 2,
+   "ink": "team",
+   "phase": 1,
+   "team": "red",
+   "mover": "red|RB 2",
+   "points": [
+    {
+     "x": 62,
+     "y": 84
+    },
+    {
+     "x": 72,
+     "y": 84
+    }
+   ]
+  },
+  {
+   "id": "s3",
+   "type": "press",
+   "sequence": 1,
+   "ink": "team",
+   "phase": 2,
+   "team": "blue",
+   "mover": "blue|LB 3",
+   "points": [
+    {
+     "x": 86,
+     "y": 82
+    },
+    {
+     "x": 82.7,
+     "y": 87.5
+    }
+   ]
+  },
+  {
+   "id": "s4",
+   "type": "run",
+   "sequence": 2,
+   "ink": "team",
+   "phase": 2,
+   "team": "blue",
+   "mover": "blue|LM 11",
+   "points": [
+    {
+     "x": 70,
+     "y": 84
+    },
+    {
+     "x": 76,
+     "y": 90
+    }
+   ]
+  },
+  {
+   "id": "s5",
+   "type": "run",
+   "sequence": 3,
+   "ink": "team",
+   "phase": 2,
+   "team": "red",
+   "mover": "red|RB 2",
+   "points": [
+    {
+     "x": 72,
+     "y": 84
+    },
+    {
+     "x": 90,
+     "y": 74
+    }
+   ]
+  },
+  {
+   "id": "s6",
+   "type": "pass",
+   "sequence": 4,
+   "ink": "team",
+   "phase": 3,
+   "team": "red",
+   "mover": null,
+   "points": [
+    {
+     "x": 80,
+     "y": 92
+    },
+    {
+     "x": 90,
+     "y": 74
+    }
+   ]
+  },
+  {
+   "id": "s7",
+   "type": "run",
+   "sequence": 5,
+   "ink": "team",
+   "phase": 3,
+   "team": "red",
+   "mover": "red|RCM 8",
+   "points": [
+    {
+     "x": 70,
+     "y": 66
+    },
+    {
+     "x": 84,
+     "y": 58
+    }
+   ]
+  },
+  {
+   "id": "s8",
+   "type": "pass",
+   "sequence": 6,
+   "ink": "team",
+   "phase": 4,
+   "team": "red",
+   "mover": null,
+   "points": [
+    {
+     "x": 90,
+     "y": 74
+    },
+    {
+     "x": 84,
+     "y": 58
+    }
+   ]
+  },
+  {
+   "id": "s9",
+   "type": "shot",
+   "sequence": 7,
+   "ink": "team",
+   "phase": 5,
+   "team": "red",
+   "mover": null,
+   "points": [
+    {
+     "x": 84,
+     "y": 58
+    },
+    {
+     "x": 100,
+     "y": 47
+    }
+   ]
+  }
+ ],
+ "repositions": [],
+ "captions": {
+  "1": "Arsenal (Red) v Chelsea (Blue), 23 Apr 2024. Arsenal won 5-0 and Ben White scored twice from the right side. Red 8 has it in the right half space. Red 7 stays wide. Red 8 plays out to him.",
+  "2": "Blue 3 goes to Red 7 and Blue 11 drops in to help. Two Blue shirts are now out wide. Red 2 runs inside them, into the gap between Blue 3 and Blue 5.",
+  "3": "Red 7 slips Red 2 into the box. Red 8 arrives at the edge of the area.",
+  "4": "Red 2 cuts it back to Red 8.",
+  "5": "Red 8 shoots first time.",
+  "6": "Principle: three players on one side. The winger holds the width, so the full back can run inside him. The defender who follows the winger leaves the gap."
+ },
+ "lesson": {
+  "id": "ar3",
+  "title": "Arteta 3. Right side triangle and the underlap",
+  "ask": "Blue 6 drops in to cover the underlap. Who is free now?",
+  "last": 6
+ },
+ "customFormations": {},
+ "customScenarios": {}
+}

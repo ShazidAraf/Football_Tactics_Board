@@ -1028,13 +1028,16 @@ body.tab-present #presentHint{display:block}
 .v3d-tool b{color:#ffd21e; font-weight:900}
 .toast{z-index:10060}
 /* Full screen: only the tool column and the pitch (with its step strip) */
-.fs-btn{position:absolute; right:10px; bottom:10px; z-index:9050; display:inline-flex; align-items:center; gap:6px;
+.fs-btn{position:absolute; left:10px; top:10px; z-index:9050; display:inline-flex; align-items:center; gap:6px;
   padding:7px 11px; border-radius:10px; font:800 12px/1 var(--body); cursor:pointer;
   background:rgba(14,17,20,.78); color:#fff; border:1px solid rgba(255,255,255,.35); box-shadow:0 3px 10px rgba(0,0,0,.35)}
 .fs-btn:hover{background:rgba(14,17,20,.95); border-color:#ffd21e; color:#ffd21e}
 .fs-btn svg{width:14px; height:14px}
 body.fs .fs-btn{display:none}                                       /* inside full screen, Exit full screen takes over */
-@media (max-width:640px){ .fs-btn{padding:6px; right:5px; bottom:5px} .fs-btn span{display:none} }   /* icon only on phones */
+@media (max-width:640px){ .fs-btn{padding:6px; left:5px; top:5px} .fs-btn span{display:none} }   /* icon only on phones */
+.v3d-hud{padding-left:118px}                                       /* room for the Full screen button in the corner */
+@media (max-width:640px){ .v3d-hud{padding-left:34px} }
+body.fs .v3d-hud{padding-left:0}
 body.fs{padding:0 !important; height:100dvh; overflow:hidden; display:block !important}
 body.fs .frame{padding:0 !important; border:0 !important; background:none !important; box-shadow:none !important; border-radius:0 !important}
 body.fs .board{border-radius:0 !important}

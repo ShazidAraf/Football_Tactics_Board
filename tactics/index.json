@@ -22,6 +22,22 @@
    ]
   },
   {
+   "name": "marcelo_bielsa",
+   "files": [
+    "1-man-for-man-press.json",
+    "2-spare-man-at-the-back.json",
+    "3-vertical-attack.json"
+   ]
+  },
+  {
+   "name": "mikel_arteta",
+   "files": [
+    "1-left-back-into-midfield.json",
+    "2-corner-near-post.json",
+    "3-right-side-underlap.json"
+   ]
+  },
+  {
    "name": "pep_guardiola",
    "files": [
     "1-goalkeeper-extra-man.json",

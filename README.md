@@ -75,7 +75,7 @@ Built-in lessons live in the `LESSONS` array in `index.html`. Each step lists it
 
 ### Folders kept in the repo
 
-Every folder inside `tactics/` that is listed in `tactics/index.json` loads by itself under **Tactics**, tagged **GitHub**, on every device that opens the site. Right now that is `pep_guardiola`, `jurgen_klopp` and `hansi_flick`. To add one, put a folder of board exports in `tactics/` and add it to `tactics/index.json`. Deleting a GitHub folder in the Tactics list only hides it in that browser. **Restore Basics** brings it back.
+Every folder inside `tactics/` that is listed in `tactics/index.json` loads by itself under **Tactics**, tagged **GitHub**, on every device that opens the site. Right now that is `pep_guardiola`, `jurgen_klopp`, `hansi_flick`, `marcelo_bielsa` and `mikel_arteta`. To add one, put a folder of board exports in `tactics/` and add it to `tactics/index.json`. Deleting a GitHub folder in the Tactics list only hides it in that browser. **Restore Basics** brings it back.
 
 ### Importing a file or a folder
 
@@ -117,7 +117,7 @@ A short **How to use** list sits at the top of the Home tab: one line each for T
 
 ## Full screen
 
-Press **Full screen** in the bottom-right corner of the board. The pitch fills the screen, with the step strip on top when a lesson or sequence is loaded. The tools and the player panel (name, shirt, ratings) start hidden: **Show tools** and **Player panel** in the bottom-right corner bring them back. **Exit full screen** or Esc returns to the normal page. On a phone, turn it sideways for a bigger pitch.
+Press **Full screen** in the top-left corner of the board. The pitch fills the screen, with the step strip on top when a lesson or sequence is loaded. The tools and the player panel (name, shirt, ratings) start hidden: **Show tools** and **Player panel** in the bottom-right corner bring them back. **Exit full screen** or Esc returns to the normal page. On a phone, turn it sideways for a bigger pitch.
 
 ## 3D view
 

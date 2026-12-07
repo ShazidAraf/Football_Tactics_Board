@@ -1037,6 +1037,15 @@ body.fs .fs-btn{display:none}                                       /* inside fu
 @media (max-width:640px){ .fs-btn{padding:6px; left:5px; top:5px} .fs-btn span{display:none} }   /* icon only on phones */
 .v3d-hud{padding-left:118px}                                       /* room for the Full screen button in the corner */
 @media (max-width:640px){ .v3d-hud{padding-left:34px} }
+/* phones and narrow screens: an Analysis button on the board too, since the top bar scrolls away */
+.board-ana{display:none; position:absolute; top:10px; left:134px; z-index:9050; align-items:center; justify-content:center;
+  width:31px; height:31px; padding:0; border-radius:10px; cursor:pointer;
+  background:#1f6fb8; color:#fff; border:1px solid #5cb6f2; box-shadow:0 3px 10px rgba(0,0,0,.35)}
+.board-ana svg{width:16px; height:16px}
+.board-ana.on{background:#5cb6f2; color:#06223a}
+@media (max-width:900px){ .board-ana{display:inline-flex} .v3d-hud{padding-left:172px} }
+@media (max-width:640px){ .board-ana{top:5px; left:41px; width:28px; height:28px} .v3d-hud{padding-left:72px} }
+body.fs .board-ana{display:none !important}
 body.fs .v3d-hud{padding-left:0}
 body.fs{padding:0 !important; height:100dvh; overflow:hidden; display:block !important}
 body.fs .frame{padding:0 !important; border:0 !important; background:none !important; box-shadow:none !important; border-radius:0 !important}
@@ -1069,6 +1078,9 @@ body.fs .fs-ctl{display:flex}
 .fs-ctl button{font:800 12px/1 var(--body); padding:8px 11px; border-radius:10px; border:1px solid #4a4236; background:rgba(14,17,20,.88); color:#f0ece4; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .fs-ctl button:hover{background:#2a2f35}
 .fs-ctl #fsExit{background:#ffd21e; color:#2a1600; border-color:#a07f00}
+.fs-ctl .fs-ana{background:#1f6fb8; border-color:#5cb6f2; color:#fff}
+.fs-ctl .fs-ana.on{background:#5cb6f2; color:#06223a}
+body.fs .ana-menu{z-index:10080; max-height:calc(100dvh - 64px); overflow-y:auto}
 
 .v3d-cv.ctrl{cursor:move}
 .v3d-cv.moving{cursor:grabbing}
@@ -1234,7 +1246,7 @@ body:not(.tab-chat):not(.tab-board) #lessonBar{display:none !important}
 .btn.analysis:hover{filter:brightness(1.06)}
 .btn.analysis.on{outline:2px solid #ffffff; outline-offset:2px}
 .ana-layer{pointer-events:none}
-.ana-menu{min-width:260px; max-height:calc(100vh - 140px); overflow:auto}
+.ana-menu{min-width:260px; max-height:calc(100vh - 140px); overflow:auto; z-index:10080 !important}
 .ana-menu .ana-grp{margin:6px 8px 2px; font:800 10px/1 var(--body); letter-spacing:.13em; text-transform:uppercase; color:#8fd8ff}
 .ana-menu button b{font:800 13px/1.2 var(--body); color:#f0ece4}
 .ana-menu button.on{background:#22a7e622; border-color:#22a7e6}
@@ -8049,6 +8061,7 @@ renderBall();
     scene.add(hoverRing);
     drawGroup = new T.Group();
     scene.add(drawGroup);
+    buildAnaPlane();
     ray = new T.Raycaster();
     new ResizeObserver(size).observe(wrap);
   }
@@ -8304,6 +8317,48 @@ renderBall();
   }
 
   /* ── cameras ── */
+  /* ── analysis maps on the grass: the 2D board's own map layers, copied onto the 3D pitch ── */
+  let anaPlane = null, anaDirty = true, anaBusy = false;
+  const anaLayers = ["anaheat", "anameas"].map(id => document.getElementById(id)).filter(Boolean);
+  if (window.MutationObserver) for (const l of anaLayers)
+    new MutationObserver(() => { anaDirty = true; }).observe(l, {childList:true, subtree:true, attributes:true, characterData:true});
+  function buildAnaPlane(){                                        // covers the whole 2D board, margins included
+    const a = W((0 - M.L) / M.SX, (0 - M.T) / M.SY), b = W((100 - M.L) / M.SX, (100 - M.T) / M.SY);
+    const c = document.createElement("canvas"); c.width = 2048; c.height = 1472;
+    const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
+    anaPlane = new T.Mesh(new T.PlaneGeometry(b.x - a.x, b.z - a.z),
+      new T.MeshBasicMaterial({map:tex, transparent:true, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-1}));
+    anaPlane.rotation.x = -Math.PI/2;
+    anaPlane.position.set((a.x + b.x) / 2, 0.025, (a.z + b.z) / 2);
+    anaPlane.renderOrder = 1; anaPlane.visible = false;
+    anaPlane.userData.canvas = c;
+    scene.add(anaPlane);
+  }
+  async function refreshAna(){
+    if (anaBusy || !anaDirty || !anaPlane) return;
+    anaDirty = false; anaBusy = true;
+    try {
+      if (!anaLayers.some(l => l.childNodes.length)){ anaPlane.visible = false; return; }
+      const c = anaPlane.userData.canvas, g = c.getContext("2d");
+      const layers = [];
+      for (const l of anaLayers){
+        if (!l.childNodes.length) continue;
+        const clone = l.cloneNode(true);
+        clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+        clone.setAttribute("width", c.width); clone.setAttribute("height", c.height);
+        clone.removeAttribute("class"); clone.removeAttribute("style");
+        const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], {type:"image/svg+xml"}));
+        const img = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = url; });
+        URL.revokeObjectURL(url);
+        layers.push({img, op:+getComputedStyle(l).opacity || 1});
+      }
+      g.clearRect(0, 0, c.width, c.height);
+      for (const L of layers) if (L.img){ g.globalAlpha = L.op; g.drawImage(L.img, 0, 0, c.width, c.height); }
+      g.globalAlpha = 1;
+      anaPlane.material.map.needsUpdate = true;
+      anaPlane.visible = true;
+    } finally { anaBusy = false; }
+  }
   function lookAtBallYaw(){
     const p = players.get(S.focus), tp = targets.get(S.focus);
     if (!p || !tp) return;
@@ -8662,6 +8717,7 @@ renderBall();
       const k = shapesKey();
       if (k !== drawKey){ drawKey = k; rebuildDrawings(); }
     }
+    if (anaDirty) refreshAna();
     syncPlayers(dt);
     syncBall(dt);
     if (S.focus && !figs.has(S.focus)) clearFocus();
@@ -8704,7 +8760,7 @@ renderBall();
     S.focus = null;
     setMode(S.mode);
     size();
-    drawKey = ""; frame = 0; last = performance.now();
+    drawKey = ""; frame = 0; last = performance.now(); anaDirty = true;
     cancelAnimationFrame(raf);
     loop();
   }
@@ -8756,7 +8812,7 @@ renderBall();
   boardEl.appendChild(btn);                                          // bottom-right corner of the board
   var ctl = document.createElement("div");
   ctl.className = "fs-ctl";
-  ctl.innerHTML = '<button type="button" id="fsTools">Show tools</button><button type="button" id="fsInsp" title="The panel with a player\'s name, shirt and ratings, opened by clicking him">Player panel</button><button type="button" id="fsExit">Exit full screen</button>';
+  ctl.innerHTML = '<button type="button" id="fsAna" class="fs-ana" title="Analysis maps: space, control, passing lanes, distances, team shape">Analysis</button><button type="button" id="fsTools">Show tools</button><button type="button" id="fsInsp" title="The panel with a player\'s name, shirt and ratings, opened by clicking him">Player panel</button><button type="button" id="fsExit">Exit full screen</button>';
   document.body.appendChild(ctl);
   var on = false;
   function size(){
@@ -8796,6 +8852,32 @@ renderBall();
     document.body.classList.toggle("fs-notools");
     toolsLabel(); requestAnimationFrame(size);
   });
+  var anaBtn = document.getElementById("anaBtn"), anaMenu = document.getElementById("anaMenu"), fsAna = document.getElementById("fsAna");
+  fsAna.addEventListener("click", function(e){                       // opens the same menu as the top bar's Analysis button
+    e.stopPropagation();
+    if (!anaMenu.hidden){ anaBtn.click(); return; }
+    anaBtn.click();
+    var r = fsAna.getBoundingClientRect();
+    anaMenu.style.left = Math.max(8, Math.min(window.innerWidth - anaMenu.offsetWidth - 8, r.right - anaMenu.offsetWidth)) + "px";
+    anaMenu.style.top = Math.max(8, r.top - anaMenu.offsetHeight - 8) + "px";
+  });
+  var boardAna = document.createElement("button");
+  boardAna.type = "button"; boardAna.className = "board-ana"; boardAna.id = "boardAna";
+  boardAna.title = "Analysis maps"; boardAna.setAttribute("aria-label", "Analysis maps");
+  boardAna.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16M7 16v-4M12 16V6M17 16v-7"/></svg>';
+  boardEl.appendChild(boardAna);
+  boardAna.addEventListener("click", function(e){                    // the same menu, opened under the button
+    e.stopPropagation();
+    if (!anaMenu.hidden){ anaBtn.click(); return; }
+    anaBtn.click();
+    var r = boardAna.getBoundingClientRect();
+    anaMenu.style.left = Math.max(8, Math.min(window.innerWidth - anaMenu.offsetWidth - 8, r.left)) + "px";
+    anaMenu.style.top = Math.min(r.bottom + 8, Math.max(8, window.innerHeight - anaMenu.offsetHeight - 8)) + "px";
+  });
+  if (window.MutationObserver) new MutationObserver(function(){
+    var on = anaBtn.classList.contains("on");
+    fsAna.classList.toggle("on", on); boardAna.classList.toggle("on", on);
+  }).observe(anaBtn, {attributes:true, attributeFilter:["class"]});
   document.getElementById("fsInsp").addEventListener("click", function(){
     var show = !document.body.classList.contains("fs-insp");
     document.body.classList.toggle("fs-insp", show);

@@ -117,7 +117,7 @@ A short **How to use** list sits at the top of the Home tab: one line each for T
 
 ## Full screen
 
-Press **Full screen** in the top-left corner of the board. The pitch fills the screen, with the step strip on top when a lesson or sequence is loaded. The tools and the player panel (name, shirt, ratings) start hidden: **Show tools** and **Player panel** in the bottom-right corner bring them back. **Exit full screen** or Esc returns to the normal page. On a phone, turn it sideways for a bigger pitch.
+Press **Full screen** in the top-left corner of the board. The pitch fills the screen, with the step strip on top when a lesson or sequence is loaded. The tools and the player panel (name, shirt, ratings) start hidden. In the bottom-right corner, **Analysis** opens the map menu, **Show tools** floats the tool column beside the pitch without moving it, and **Player panel** brings the panel back. **Exit full screen** or Esc returns to the normal page. On a phone, turn it sideways for a bigger pitch.
 
 ## 3D view
 
@@ -127,6 +127,8 @@ Press **3D View** in the top bar. The board turns into a 3D pitch, with a wide v
 - **Player's eyes**: you stand where he stands and look around. Drag to turn your head, scroll to zoom in or out.
 - **Ball**: the camera sits low behind the ball and follows it as it is passed. Drag to circle, scroll to zoom.
 - **The ball**: with Move picked, drag the ball (no Ctrl needed). Drop it beside a player to give him possession, or in open space to leave it loose, the same as on the 2D board.
+- **Analysis in 3D**: any Analysis map (heatmaps, distances, passing lanes, team shape) is painted on the 3D grass, under the players, and follows Back, Next and Play.
+- **On phones and narrow screens** a small blue Analysis button sits on the board, next to Full screen, so you can change maps without scrolling up. It works in 2D and 3D.
 - When the mouse is over a player or the ball, it lights up with a ring, so you know you can click or drag it. The same happens on the 2D board.
 - Click any player in 3D to switch to him. Press **✕** or Esc to go back to 2D.
 - **Ctrl + drag** uses the tool picked in the left column, shown in the 3D bar as "Ctrl + drag: Move" and so on. With **Move** (the default) it moves a player: at step 1 this changes the starting position, at a later step it records where he stands for that step only. With **Run, Pass, Lob, Through, Dribble, Shot, Mark, Press or Zone** it draws that line from the player, with the same rules as the 2D board (only the man on the ball passes, a press ends on an opponent, and so on). Cmd works too on a Mac.
